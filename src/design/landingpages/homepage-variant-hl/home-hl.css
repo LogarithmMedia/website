@@ -1,0 +1,28 @@
+/* Homepage-specific composition; all shared HL styling remains in its existing source. */
+.homepage-hl .web-hero .lm-home-hero-copy{container-type:inline-size}
+.homepage-hl .web-hero .lm-home-hero-copy h1{font-size:clamp(1.75rem,10.2cqi,4.9rem);line-height:1.1;letter-spacing:-.025em;overflow-wrap:normal;word-spacing:normal}
+.homepage-hl .web-hero h1 .lm-hero-line{white-space:nowrap}
+.homepage-hl .web-hero h1 .lm-hero-thin{font-size:.88em;margin-bottom:.22em}
+.homepage-hl .web-hero h1 .hl-hero-accent{font-size:.76em;line-height:1.15}
+.homepage-hl .home-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.homepage-hl .home-secondary{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+.home-secondary .web-project{display:flex;flex-direction:column}
+.home-secondary .web-project-media{flex:none}
+.home-secondary .web-project-media img{object-fit:contain}
+.home-secondary .web-project-text{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.home-secondary .store-link{margin-top:auto}
+.home-more-heading{font-size:clamp(1.65rem,3vw,2.5rem);margin:clamp(3rem,7vw,5rem) 0 1.5rem}
+.homepage-hl .home-process{grid-template-columns:repeat(5,minmax(0,1fr))}
+.home-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.home-team article,.home-reviews article{padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card)}
+.home-team h3{margin-bottom:.5rem}
+.home-review-source{margin-bottom:1.2rem}
+.home-reviews blockquote{margin:1rem 0;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.6}
+.home-reviews .review-byline{font-size:.85rem;color:var(--lab-muted)}
+.homepage-hl .hs-scroll-copy .lm-btn{margin-top:1rem;white-space:normal}
+.homepage-hl .hl-contact-grid .actions{flex-wrap:wrap}
+@media(max-width:1050px){.homepage-hl .home-four,.homepage-hl .home-process{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.homepage-hl .home-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.homepage-hl .home-four,.homepage-hl .home-secondary,.home-team{grid-template-columns:1fr}}
+@media(max-width:520px){.homepage-hl .home-secondary{grid-auto-rows:auto}}
+@media(max-width:380px){.homepage-hl .home-process{grid-template-columns:1fr}}
