@@ -186,14 +186,14 @@ def metadata(old,route,design=None):
             if url.startswith("https://fonts.googleapis.com/css2?"):
                 continue
             resource(str(n), url)
-    for asset in ("tokens/tokens.css","blocks/buttons.css","lab/shell.css","lab/specimen.css","components/header.css","components/navigation-groups.css","templates/templates.css"):
+    for asset in ("tokens/tokens.css","blocks/buttons.css","lab/shell.css","lab/specimen.css","components/header.css","components/navigation-groups.css","templates/templates.css","blocks/fields.css","blocks/selection.css","components/growth-audit.css"):
         href = ASSETS + asset
         resource(f'<link rel="stylesheet" href="{href}">', href)
     resource(f'<script defer src="{ASSETS}components/header.js"></script>', ASSETS+"components/header.js")
-    head.append('<link rel="stylesheet" href="/assets/production.css">')
+    head.append('<link rel="stylesheet" href="/assets/production.css"><script defer src="/assets/contact.js"></script>')
     return "\n".join(head)
 def document(route,old,main,design=None,classes="lm-template production-page"):
-    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer(route)+'</body></html>'
+    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer(route)+contact_dialog()+'</body></html>'
 def clean_archive(fragment, route):
     for node in fragment.select("script,style,link,iframe,form,button,object,embed,noscript,.comments-area,.pxl--author-info,.pxl--post-footer"):
         node.decompose()
@@ -257,20 +257,35 @@ def blog(old,route):
         categories = [a for a in breadcrumb.select("a[href]") if "/category/" in a["href"]]
         meta_html += "".join(f'<p><a href="{escape(remap(a["href"],None,route))}">{escape(text(a))}</a></p>' for a in categories)
     return wrap_content(title, '<article class="production-post">'+body_html+'</article><p class="production-meta"><a href="/author/admin/">More articles</a></p>',route,artwork(route),meta_html)
-def form_html():
-    return """<form id="contact-form" class="production-form" method="post" action="/api/contact" accept-charset="UTF-8">
-    <h2>Fill the form to contact us</h2><p>Tell us about your requirements and our team will get in touch.</p>
-    <div class="production-fields"><label>First name<input name="first_name" autocomplete="given-name" maxlength="100" required></label>
-    <label>Last name<input name="last_name" autocomplete="family-name" maxlength="100" required></label>
-    <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
-    <label class="production-wide">Website (optional)<input name="website" type="url" autocomplete="url" maxlength="500"></label>
-    <label class="production-wide">Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label></div>
-    <div class="production-trap" aria-hidden="true"><label>Company website<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
-    <p>By submitting, you agree to our <a href="/privacy-cookie-policy/">Privacy &amp; Cookie Policy</a>.</p>
-    <button class="lm-btn primary large" type="submit">Send enquiry <span aria-hidden="true">→</span></button></form>"""
+def form_html(form_id="contact-form"):
+    # Adapt the approved Human Led homepage consultation form to native production submission.
+    form = design_page("landingpages/homepage-variant-hl").select_one("form.lm-audit-form")
+    form.attrs = {"id":form_id,"class":"lm-audit-form production-consultation","method":"post","action":"/api/contact","accept-charset":"UTF-8","aria-label":"Growth consultation form"}
+    controls = form.select_one("[data-audit-controls]")
+    controls.attrs.clear()
+    for node in form.select(".lm-field-error,.lm-audit-status,.lm-hero-demo"):
+        node.decompose()
+    settings = {"name":("name",200),"email":("email",254),"phone":("tel",40),"website":("url",500)}
+    for node in form.select("[data-audit-field]"):
+        name = node["name"]
+        autocomplete, limit = settings[name]
+        field_id = form_id+"-"+name
+        node.find_parent(class_="lm-field").label["for"] = field_id
+        node["id"] = field_id
+        node["autocomplete"] = autocomplete
+        node["maxlength"] = str(limit)
+        node.attrs.pop("data-audit-field",None)
+    for option in form.select("input[name=service]"):
+        option["value"] = text(option.parent)
+    controls.insert(-1,parse('<div class="production-trap" aria-hidden="true"><label>Company website<input name="company_url" tabindex="-1" autocomplete="off"></label></div>'))
+    form.select_one(".actions").append(parse('<p class="lm-audit-note production-privacy">By submitting, you agree to our <a href="/privacy-cookie-policy/">Privacy &amp; Cookie Policy</a>.</p>'))
+    return str(form)
+
+def contact_dialog():
+    return '<dialog class="production-contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title"><div class="production-dialog-head"><div><h2 id="contact-dialog-title">Let’s talk <strong>business.</strong></h2><p>Tell us what you want to achieve.</p></div><button type="button" class="lm-btn secondary icon production-dialog-close" data-contact-close aria-label="Close consultation form" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+form_html("contact-dialog-form")+'</dialog>'
+
 def contact(old,route):
-    return wrap_content(old_h1(old),'<div class="production-contact"><div class="production-contact-details"><h2>Email Us</h2><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p><h2>Call Us</h2><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p><h2>Office</h2><p>133 Westend Marg, New Delhi 110030</p></div>'+form_html()+'</div>',route)
+    return wrap_content(old_h1(old),'<div class="production-contact"><div class="production-contact-details"><h2>Email Us</h2><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p><h2>Call Us</h2><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p><h2>Office</h2><p>133 Westend Marg, New Delhi 110030</p></div>'+'<section class="production-form panel"><h2>Request a <strong>consultation.</strong></h2><p class="production-form-intro">Tell us about your business and what you want to achieve.</p>'+form_html()+'</section></div>',route)
 def landing(old,route,source):
     d = design_page(source)
     rewrite_assets(d,source)
@@ -366,6 +381,7 @@ def build():
                 dest.write_text(re.sub(r'(?:\.\./)+media/',ASSETS+"media/",p.read_text(encoding="utf-8")),encoding="utf-8")
             else: shutil.copyfile(p,dest)
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
+    shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
     for route,row in PAGES.items():
         old = archived(route)
         kind = row["content_type"]

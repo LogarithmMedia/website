@@ -22,6 +22,8 @@ RATE_LIMIT = {}
 RATE_LOCK = threading.Lock()
 MAX_BODY = 32768
 FIELDS = {"first_name":100,"last_name":100,"email":254,"phone":40,"website":500,"message":5000}
+CONSULTATION_FIELDS = {"name":200,"email":254,"phone":40,"website":500}
+SERVICES = ("Web development","E-commerce","Google Ads","SEO","Social media","Content","Email","Market research","SEM")
 EMAIL = re.compile(r"^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$")
 ALLOWED_ORIGINS = {"https://logarithmmedia.com", "https://www.logarithmmedia.com"}
 ALLOWED_ORIGINS.update(x.strip() for x in os.getenv("SITE_ALLOWED_ORIGINS","").split(",") if x.strip())
@@ -74,12 +76,20 @@ def contact(environ,start):
         size=int(environ.get("CONTENT_LENGTH","0"))
         if size<1 or size>MAX_BODY: raise ValueError()
         data=parse_qs(environ["wsgi.input"].read(size).decode("utf-8"),keep_blank_values=True,max_num_fields=20)
-        if any(len(v)!=1 for v in data.values()) or any(k not in (*FIELDS,"company_url") for k in data): raise ValueError()
-        fields={k:data.get(k,[""])[0].strip() for k in FIELDS}
-        if any(len(fields[k])>limit for k,limit in FIELDS.items()): raise ValueError()
-        if not all(fields[k] for k in ("first_name","last_name","email","message")) or not EMAIL.fullmatch(fields["email"]): raise ValueError()
+        consultation = "name" in data
+        limits = CONSULTATION_FIELDS if consultation else FIELDS
+        allowed = (*limits,"company_url","service") if consultation else (*limits,"company_url")
+        if any(k not in allowed or (k != "service" and len(v)!=1) for k,v in data.items()): raise ValueError()
+        fields={k:data.get(k,[""])[0].strip() for k in limits}
+        if any(len(fields[k])>limit for k,limit in limits.items()): raise ValueError()
+        required = ("name","email") if consultation else ("first_name","last_name","email","message")
+        if not all(fields[k] for k in required) or not EMAIL.fullmatch(fields["email"]): raise ValueError()
         if any("\x00" in value for value in fields.values()): raise ValueError()
-        if any("\r" in fields[k] or "\n" in fields[k] for k in ("first_name","last_name","email","phone","website")): raise ValueError()
+        if any("\r" in fields[k] or "\n" in fields[k] for k in limits if k!="message"): raise ValueError()
+        if consultation:
+            services = data.get("service",[])
+            if len(set(services))!=len(services) or any(service not in SERVICES for service in services): raise ValueError()
+            fields["services"] = ", ".join(services)
         if data.get("company_url",[""])[0]: raise ValueError()
     except (ValueError,UnicodeError):
         return notice(start,"400 Bad Request","Please check your details","Complete the required fields with a valid email address.")

@@ -1,0 +1,457 @@
+{
+  "passed": 90,
+  "noJS": true,
+  "axe": true,
+  "results": [
+    {
+      "name": "chromium",
+      "width": 320,
+      "path": "/"
+    },
+    {
+      "name": "chromium",
+      "width": 320,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "chromium",
+      "width": 320,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "chromium",
+      "width": 320,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "chromium",
+      "width": 390,
+      "path": "/"
+    },
+    {
+      "name": "chromium",
+      "width": 390,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "chromium",
+      "width": 390,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "chromium",
+      "width": 390,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/why-every-small-business-needs-digital-marketing-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-digital-marketing-generates-quality-leads-for-businesses/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/website-design-mistakes-that-reduce-conversions/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/what-is-seo-and-how-it-helps-businesses-grow-organically/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/common-digital-marketing-mistakes-small-businesses-make/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/local-seo-how-small-businesses-can-rank-on-google-maps/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/why-a-professional-website-is-important-for-business-growth/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-digital-marketing-strategies-are-changing-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-a-professionally-designed-website-improves-your-digital-marketing-results/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/why-every-business-needs-a-professionally-built-website-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/seo-agency-vs-in-house-seo-which-is-better-for-your-business/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/10-reasons-why-your-business-needs-an-seo-agency-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/the-future-of-digital-marketing-in-2026-what-businesses-should-expect/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/10-key-features-every-professional-business-website-must-have/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/online-ads-trends-every-business-should-watch-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/ppc-mistakes-to-avoid-and-best-practices-for-high-roi/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/top-ppc-trends-businesses-should-know-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-to-launch-a-successful-ppc-campaign-for-your-business-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-to-choose-the-best-type-of-online-ad-for-your-business-goals/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/complete-guide-to-types-of-online-ads-for-businesses-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/what-is-zero-click-seo-and-why-it-matters-for-your-business-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/zero-click-seo-strategy-how-to-win-search-visibility-even-without-clicks/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/zero-click-searches-challenges-and-new-seo-opportunities/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-to-increase-organic-traffic-to-your-website-in-2026-proven-strategies/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/12-effective-ways-to-drive-more-organic-traffic-to-your-website/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/beginners-guide-to-growing-organic-traffic-with-seo-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/digital-marketing-predictions-for-businesses-in-2026-what-to-prepare-for/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/how-an-seo-agency-unlocks-business-growth-in-2026/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/about-us/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/google-form-contact/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/privacy-cookie-policy/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/refund-cancellation-policy/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/terms-of-service/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/digital-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/ecommerce-webdesign/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/services-2/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/web-development-landing-uae/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/web-development/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/case-studies/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/content-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/email-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/market-research/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/pay-per-click-ppc-advertising/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/search-engine-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/search-engine-optimization-seo/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/social-media-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/service/web-design-development/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/portfolio/ppc-advertising/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/portfolio/social-media-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/digital-marketing/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/seo/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/uncategorized/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/website-design/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/uncategorized/page/2/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/category/uncategorized/page/3/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/case-category/advertisement/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/case-category/smm/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/author/admin/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/author/admin/page/2/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/author/admin/page/3/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/author/admin/page/4/"
+    },
+    {
+      "name": "chromium",
+      "width": 1440,
+      "path": "/sitemap.html"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "path": "/"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "path": "/"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "webkit",
+      "width": 390,
+      "path": "/"
+    },
+    {
+      "name": "webkit",
+      "width": 390,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "webkit",
+      "width": 390,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "webkit",
+      "width": 390,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    },
+    {
+      "name": "webkit",
+      "width": 1440,
+      "path": "/"
+    },
+    {
+      "name": "webkit",
+      "width": 1440,
+      "path": "/service/e-commerce/"
+    },
+    {
+      "name": "webkit",
+      "width": 1440,
+      "path": "/contact-us/"
+    },
+    {
+      "name": "webkit",
+      "width": 1440,
+      "path": "/seo-vs-google-ads-which-one-is-better-for-your-business/"
+    }
+  ]
+}

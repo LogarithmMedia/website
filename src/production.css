@@ -9,3 +9,25 @@
 .production-fields textarea{resize:vertical}
 .production-prose .pxl-feature{list-style:disc}
 @media(forced-colors:active){.production-fields input,.production-fields textarea{border-color:CanvasText}.production-page :focus-visible{outline-color:Highlight}}
+
+/* Shared consultation uses the approved growth-audit fields, choices and buttons. */
+.production-page .production-form{min-width:0;display:grid;gap:16px;background:var(--lab-card);border:1px solid var(--lab-line)}
+.production-page .production-form h2,.production-dialog-head h2{font-size:clamp(1.55rem,3vw,2.25rem);font-weight:300;line-height:1.15;letter-spacing:var(--lm-tracking);margin:0}
+.production-page .production-form h2 strong,.production-dialog-head h2 strong{font-weight:800}
+.production-consultation,.production-consultation > fieldset{min-width:0}
+.production-consultation .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.production-consultation .lm-field label{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none;white-space:normal}
+.production-consultation .lm-audit-choices{gap:8px}
+.production-consultation .actions{gap:12px}
+.production-consultation .actions .full{width:100%}
+.production-consultation .production-privacy{flex:1 1 100%;margin:0}
+.production-consultation .production-privacy a{color:var(--btn-link);text-decoration:underline}
+.production-contact-dialog{box-sizing:border-box;width:min(680px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:clamp(18px,3.5vw,32px);border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card);color:var(--lab-text);box-shadow:0 24px 80px #0005}
+.production-contact-dialog:not([open]){display:none}
+.production-contact-dialog::backdrop{background:rgb(5 11 22 / .72)}
+.production-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.production-dialog-head p{margin-top:8px}
+.production-dialog-close{flex:none;padding:0;width:48px;height:48px}
+html:has(.production-contact-dialog[open]){overflow:hidden}
+@media(max-width:520px){.production-consultation .fields{grid-template-columns:1fr}.production-contact-dialog{padding:18px}.production-dialog-head{gap:8px}.production-consultation .lm-audit-choices{gap:6px}}
+@media(forced-colors:active){.production-contact-dialog{border:2px solid CanvasText}}

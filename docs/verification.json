@@ -11,8 +11,8 @@
     "shared_navigation": 66,
     "no_preview_ui": 66,
     "indexable": 65,
-    "asset": 1086,
-    "internal_link": 2709,
+    "asset": 1342,
+    "internal_link": 2775,
     "cross_page_anchor": 638,
     "image_alt": 283,
     "current_media": 283,
@@ -38,6 +38,11 @@
     "contact_fixed_recipient": 1,
     "contact_reply_to": 1,
     "contact_fields": 1,
+    "consultation_delivery": 1,
+    "consultation_single_delivery": 1,
+    "consultation_fields": 1,
+    "invalid_service": 1,
+    "duplicate_service": 1,
     "cross_site_blocked": 1,
     "contact_method": 1,
     "invalid_email": 1,
@@ -47,6 +52,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 7445,
+  "total": 7772,
   "failures": []
 }
