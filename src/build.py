@@ -285,7 +285,22 @@ def contact_dialog():
     return '<dialog class="production-contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title"><div class="production-dialog-head"><div><h2 id="contact-dialog-title">Let’s talk <strong>business.</strong></h2><p>Tell us what you want to achieve.</p></div><button type="button" class="lm-btn secondary icon production-dialog-close" data-contact-close aria-label="Close consultation form" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+form_html("contact-dialog-form")+'</dialog>'
 
 def contact(old,route):
-    return wrap_content(old_h1(old),'<div class="production-contact"><div class="production-contact-details"><h2>Email Us</h2><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p><h2>Call Us</h2><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p><h2>Office</h2><p>133 Westend Marg, New Delhi 110030</p></div>'+'<section class="production-form panel"><h2>Request a <strong>consultation.</strong></h2><p class="production-form-intro">Tell us about your business and what you want to achieve.</p>'+form_html()+'</section></div>',route)
+    # Reuse the Human Led homepage contact composition and its current Media Library artwork.
+    source = "landingpages/homepage-variant-hl"
+    section = design_page(source).select_one(".hl-contact-grid")
+    rewrite_assets(section,source)
+    intro = section.find(recursive=False)
+    intro.attrs = {"class":"production-contact-intro"}
+    intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(old_h1(old))}</h1>').h1)
+    intro.img.attrs.pop("loading",None)
+    intro.img["fetchpriority"] = "high"
+    panel = section.select_one(".lm-home-hero-audit")
+    panel.attrs = {"class":"panel production-contact-panel","aria-labelledby":"lead-form"}
+    panel.select_one("form").replace_with(parse(form_html()).form)
+    panel.select_one("[data-audit-unavailable]").decompose()
+    section["class"] = ["production-contact-grid"]
+    details = '<section class="wrap production-contact-channels" aria-labelledby="contact-channels"><h2 id="contact-channels">Other ways to <strong>reach us.</strong></h2><div class="production-contact-channels-grid"><div><h3>Email us</h3><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p></div><div><h3>Call us</h3><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p></div><div><h3>Visit our office</h3><address>133 Westend Marg,<br>New Delhi 110030</address></div></div></section>'
+    return '<main id="main" class="production-main production-contact-page" tabindex="-1"><section class="wrap production-contact-section">'+str(section)+'</section>'+details+'</main>'
 def landing(old,route,source):
     d = design_page(source)
     rewrite_assets(d,source)

@@ -31,3 +31,41 @@
 html:has(.production-contact-dialog[open]){overflow:hidden}
 @media(max-width:520px){.production-consultation .fields{grid-template-columns:1fr}.production-contact-dialog{padding:18px}.production-dialog-head{gap:8px}.production-consultation .lm-audit-choices{gap:6px}}
 @media(forced-colors:active){.production-contact-dialog{border:2px solid CanvasText}}
+
+/* Human Led contact page — use the homepage composition and shared tokens. */
+.production-contact-section{padding-block:clamp(44px,6vw,88px) clamp(56px,7vw,96px)}
+.production-contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.production-contact-intro{min-width:0}
+.production-contact-intro h1{font:500 .75rem/1.6 var(--lm-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--btn-link)}
+.production-contact-intro h2{font-size:clamp(2.5rem,4.3vw,4.25rem);line-height:1.09;margin:14px 0 20px;font-weight:300;letter-spacing:var(--lm-tracking)}
+.production-contact-intro h2 strong{font-weight:inherit}
+.production-contact-intro .lead{font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.65;max-width:34rem}
+.production-contact-intro img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;margin:24px 0 16px}
+.production-contact-intro .actions{display:flex;flex-wrap:wrap;gap:16px}
+.production-contact-panel{min-width:0;padding:clamp(20px,2.3vw,36px);display:grid;gap:18px;border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card);box-shadow:0 40px 80px -40px rgb(10 19 32 / .35),0 0 55px -15px rgb(59 106 240 / .28)}
+.production-contact-panel .lm-home-hero-audit-copy{display:grid;gap:14px}
+.production-contact-panel h2{font-size:clamp(1.5rem,2.2vw,1.9rem);font-weight:800;line-height:1.2}
+.production-contact-panel .production-consultation{scroll-margin-block-start:200px}
+.production-contact-panel .production-consultation>fieldset{gap:16px}
+.production-contact-panel .production-consultation .fields{display:grid;grid-template-columns:1fr;gap:18px}
+.production-contact-panel .lm-field{gap:5px}
+.production-contact-panel .lm-field label span{color:var(--lab-muted);font-weight:400}
+.production-contact-panel .lm-field input{background:var(--lab-page)}
+.production-contact-panel .lm-choice-group legend{font:500 .75rem/1.6 var(--lm-mono)}
+.production-contact-panel .lm-choice-group .lm-audit-note{font:inherit}
+.production-contact-panel .lm-audit-choices .lm-choice{position:relative;min-height:44px;font-size:.875rem;font-weight:500;gap:0;padding:8px 14px}
+.production-contact-panel .lm-choice input{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.production-contact-panel .lm-choice:has(:focus-visible){outline:3px solid var(--lab-focus);outline-offset:3px}
+.production-contact-panel .lm-audit-choices .lm-choice:has(:checked){background:var(--lab-page);border:2px solid var(--btn-link);padding:7px 13px;color:var(--btn-link)}
+.production-contact-panel .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.production-contact-panel .lm-btn.ghost{padding-inline:0;text-decoration:underline}
+.production-contact-channels{border-top:1px solid var(--lab-line);padding-top:clamp(28px,4vw,48px)}
+.production-contact-channels h2{font-size:clamp(1.6rem,2.5vw,2.25rem);margin-bottom:24px}
+.production-contact-channels-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.production-contact-channels-grid>div{min-width:0;overflow-wrap:anywhere}
+.production-contact-channels-grid h3{margin-bottom:8px}
+.production-contact-channels-grid a{color:var(--btn-link);text-underline-offset:3px}
+.production-contact-channels-grid address{font-style:normal;color:var(--lab-body)}
+@media(max-width:900px){.production-contact-grid{grid-template-columns:1fr;gap:32px}.production-contact-intro img{max-width:600px}.production-contact-panel .production-consultation{scroll-margin-block-start:180px}}
+@media(max-width:640px){.production-contact-channels-grid{grid-template-columns:1fr}.production-contact-intro h2{font-size:clamp(2.15rem,8vw,3rem)}.production-contact-panel .lm-audit-choices .lm-choice{padding-inline:10px}.production-contact-panel .lm-audit-choices .lm-choice:has(:checked){padding-inline:9px}}
+@media(forced-colors:active){.production-contact-panel{box-shadow:none;border:1px solid CanvasText}.production-contact-panel .lm-choice:has(:checked){border-color:Highlight;color:Highlight}}
