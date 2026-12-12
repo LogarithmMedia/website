@@ -13,8 +13,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd --create-home --uid 10001 website
 COPY --from=build /app/dist ./dist
-COPY src/server.py ./src/server.py
+COPY src/server.py src/healthcheck.py ./src/
 USER website
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3)"
+HEALTHCHECK --interval=30s --timeout=5s CMD python /app/src/healthcheck.py
 CMD ["gunicorn","--bind","0.0.0.0:8080","--workers","1","--threads","8","--timeout","40","--access-logfile","-","src.server:application"]
