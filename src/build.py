@@ -66,7 +66,7 @@ def artwork(path):
         return next((a for a in CANDIDATES if "paid-media" in a["path"]), EDITORIAL[2])
     return EDITORIAL[sum(path.encode()) % len(EDITORIAL)]
 def art_html(asset):
-    return f'<img class="production-art" src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" loading="lazy" decoding="async">'
+    return f'<img class="production-art" src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" loading="eager" fetchpriority="high" decoding="async">'
 def remap(href, source, route):
     u = urlsplit(href)
     if u.scheme in ("mailto", "tel", "data", "javascript") or (u.netloc and u.netloc not in ("logarithmmedia.com", "www.logarithmmedia.com", "logarithmmedia.github.io")):
@@ -136,6 +136,7 @@ def shared_header(route):
     rewrite_links(h, "pages/homepage", route)
     brand = h.select_one(".lm-site-brand")
     brand["href"] = "/"
+    brand.attrs.pop("aria-label", None)
     if route != "/": brand.attrs.pop("aria-current",None)
     nav = h.select_one(".lm-site-list")
     nav.append(parse('<li><a href="/author/admin/">Insights</a></li>').li)
@@ -152,7 +153,7 @@ def shared_footer(route):
     return str(f)
 def metadata(old,route,design=None):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
-    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">']
+    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', f'<script src="{ASSETS}lab/theme.js"></script>']
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
     head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/LM-MEDIA-BRD-004-A-favicon.png">')
@@ -168,13 +169,28 @@ def metadata(old,route,design=None):
     if not old.select('head script[type="application/ld+json"]:not(.ti-site-data)'):
         schema = {"@context":"https://schema.org","@type":"WebPage","name":text(old.title) or "LogarithmMedia Sitemap","url":BASE+route}
         head.append('<script type="application/ld+json">'+json.dumps(schema)+'</script>')
+    resources = set()
+    def resource(tag, url):
+        if url not in resources:
+            resources.add(url)
+            head.append(tag)
+    resource('<link rel="preconnect" href="https://fonts.googleapis.com">', "https://fonts.googleapis.com")
+    resource('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', "https://fonts.gstatic.com")
+    fonts = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    resource(f'<link rel="stylesheet" href="{escape(fonts)}">', fonts)
     if design:
-        for n in design.head.select("link[rel=stylesheet],link[rel=preconnect],script[src]"): head.append(str(n))
-    head.append('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">')
+        for n in design.head.select("link[rel=stylesheet],link[rel=preconnect],script[src]"):
+            url = n.get("src") or n.get("href")
+            if n.name == "script" and url.endswith(("/theme.js", "/components/header.js")):
+                continue
+            if url.startswith("https://fonts.googleapis.com/css2?"):
+                continue
+            resource(str(n), url)
     for asset in ("tokens/tokens.css","blocks/buttons.css","lab/shell.css","lab/specimen.css","components/header.css","components/navigation-groups.css","templates/templates.css"):
         href = ASSETS + asset
-        if not any(href in h for h in head): head.append(f'<link rel="stylesheet" href="{href}">')
-    head.append(f'<script defer src="{ASSETS}components/header.js"></script><link rel="stylesheet" href="/assets/production.css">')
+        resource(f'<link rel="stylesheet" href="{href}">', href)
+    resource(f'<script defer src="{ASSETS}components/header.js"></script>', ASSETS+"components/header.js")
+    head.append('<link rel="stylesheet" href="/assets/production.css">')
     return "\n".join(head)
 def document(route,old,main,design=None,classes="lm-template production-page"):
     return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer(route)+'</body></html>'
@@ -188,6 +204,31 @@ def clean_archive(fragment, route):
             if attr.startswith(("on","data-")) or attr in ("style","srcset","sizes"): node.attrs.pop(attr,None)
         if node.name == "a" and node.get("href","").startswith(("#elementor-action","javascript:")): node["href"] = CONTACT
     rewrite_links(fragment,None,route)
+    if PAGES[route]["content_type"] != "blog_post":
+        for item in fragment.select("ul.pxl-feature > div"):
+            item.name = "li"
+        for a in fragment.select("a.whatsapp-float-img"):
+            a["aria-label"] = "Chat Now on WhatsApp"
+        for a in fragment.select("a[href]"):
+            if text(a) or a.get("aria-label") or a.select_one("img[alt],svg title"):
+                continue
+            href = a["href"]
+            if href == "#":
+                a.unwrap()
+                continue
+            path = urlsplit(href).path
+            classes = a.get("class", [])
+            if "next" in classes:
+                label = "Next page"
+            elif "prev" in classes:
+                label = "Previous page"
+            elif href.startswith("tel:"):
+                label = "Call " + href.removeprefix("tel:")
+            elif path in PAGES:
+                label = old_h1(archived(path)) or text(archived(path).title)
+            else:
+                continue
+            a.append(label)
     return fragment
 def old_body(old,route):
     main = old.select_one("#pxl-content-main") or old.select_one("#pxl-main")
