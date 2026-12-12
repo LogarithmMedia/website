@@ -54,8 +54,10 @@ def verify_pages():
             continue
         s=soup(result["body"])
         old=build.archived(route)
-        check(s.title.get_text(strip=True)==old.title.get_text(strip=True),"title",route)
-        check(s.select_one('link[rel="canonical"]')["href"]==build.BASE+route,"canonical",route)
+        titles = s.select("title")
+        check(len(titles)==1 and titles[0].get_text(strip=True)==old.title.get_text(strip=True),"title",route)
+        canonicals = s.select('link[rel="canonical"]')
+        check(len(canonicals)==1 and canonicals[0].get("href")==build.BASE+route,"canonical",route)
         for key,value in metadata(old).items():
             check(metadata(s).get(key)==value,"preserved_meta",(route,key))
         check(len(s.select("h1"))==1,"one_h1",route)

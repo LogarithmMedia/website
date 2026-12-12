@@ -5,7 +5,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
 COPY docs/seo-url-mapping.csv ./docs/seo-url-mapping.csv
 COPY old-site-archive ./old-site-archive
-RUN python src/build.py
+RUN python src/build.py && python src/verify.py
 
 FROM python:3.13-slim
 WORKDIR /app
