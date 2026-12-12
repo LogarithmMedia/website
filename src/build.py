@@ -136,6 +136,8 @@ def shared_header(route):
     rewrite_links(h, "pages/homepage", route)
     brand = h.select_one(".lm-site-brand")
     brand["href"] = "/"
+    brand.svg.replace_with(parse(f'<img class="production-brand-icon" src="{ASSETS}media/assets/brand/icon-bolt.png" width="500" height="500" alt="LogarithmMedia lightning bolt" aria-hidden="true">').img)
+    h.select_one(".lm-site-top .wrap").append(parse('<button class="production-theme-switch" type="button" role="switch" aria-checked="false" hidden data-theme-switch><span>Dark mode</span><span class="production-switch-track" aria-hidden="true"></span></button>').button)
     brand.attrs.pop("aria-label", None)
     if route != "/": brand.attrs.pop("aria-current",None)
     nav = h.select_one(".lm-site-list")
@@ -148,15 +150,18 @@ def shared_footer(route):
     for a in f.select("a"):
         if a.get("href") in ("/#faq-title", "/") and text(a) == "Frequently asked questions": a["href"] = "/#faq"
         if a.get("href") == "/about-us/" and text(a) == "Our process": a.string = "About us"
+    word = f.select_one(".lm-footer-word")
+    word.clear()
+    word.append(parse('LOGARITHM<span>MEDIA.</span>'))
     f.select_one(".lm-footer-bottom").clear()
     f.select_one(".lm-footer-bottom").append(parse('<p>LogarithmMedia · New Delhi</p><nav aria-label="Legal"><a href="/privacy-cookie-policy/">Privacy &amp; Cookie Policy</a> · <a href="/terms-of-service/">Terms of Service</a> · <a href="/refund-cancellation-policy/">Refund &amp; Cancellation Policy</a> · <a href="/sitemap.html">Sitemap</a></nav>'))
     return str(f)
 def metadata(old,route,design=None):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
-    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', f'<script src="{ASSETS}lab/theme.js"></script>']
+    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>']
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
-    head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/LM-MEDIA-BRD-004-A-favicon.png">')
+    head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/favicon-48.png">')
     for n in old.select("head meta"):
         key = n.get("name",n.get("property","")).lower()
         if key in ("description","keywords","robots","author","google-site-verification") or key.startswith(("og:","twitter:","article:")):
@@ -193,6 +198,13 @@ def metadata(old,route,design=None):
     head.append('<link rel="stylesheet" href="/assets/production.css"><script defer src="/assets/contact.js"></script>')
     return "\n".join(head)
 def document(route,old,main,design=None,classes="lm-template production-page"):
+    if PAGES[route]["content_type"] in ("home", "service_detail", "service_landing_page"):
+        content = parse(main)
+        section = parse(consultation_section(route))
+        if content.select_one("#contact"):
+            section.section["id"] = "contact-consultation"
+        content.main.append(section)
+        main = str(content)
     return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer(route)+contact_dialog()+'</body></html>'
 def clean_archive(fragment, route):
     for node in fragment.select("script,style,link,iframe,form,button,object,embed,noscript,.comments-area,.pxl--author-info,.pxl--post-footer"):
@@ -284,21 +296,54 @@ def form_html(form_id="contact-form"):
 def contact_dialog():
     return '<dialog class="production-contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title"><div class="production-dialog-head"><div><h2 id="contact-dialog-title">Let’s talk <strong>business.</strong></h2><p>Tell us what you want to achieve.</p></div><button type="button" class="lm-btn secondary icon production-dialog-close" data-contact-close aria-label="Close consultation form" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+form_html("contact-dialog-form")+'</dialog>'
 
-def contact(old,route):
-    # Reuse the Human Led homepage contact composition and its current Media Library artwork.
+CONSULTATION_ART = {
+    "/": "LM-MEDIA-HOME-003-A",
+    "/digital-marketing/": "LM-MEDIA-HOME-010-A",
+    "/services-2/": "LM-MEDIA-HOME-012-A",
+    "/ecommerce-webdesign/": "LM-MEDIA-ECOM-HUM-003-A",
+    "/web-development-landing-uae/": "LM-MEDIA-WEB-HL-002-A",
+    "/web-development/": "LM-MEDIA-WEB-HL-030-A",
+    "/service/web-design-development/": "LM-MEDIA-WEB-HL-027-A",
+    "/service/e-commerce/": "LM-MEDIA-ECOM-HUM-008-A",
+    "/service/content-marketing/": "LM-MEDIA-CNT-001-B",
+    "/service/email-marketing/": "LM-MEDIA-EML-001-C",
+    "/service/market-research/": "LM-MEDIA-MR-004-B",
+    "/service/pay-per-click-ppc-advertising/": "LM-MEDIA-PPC-003-B",
+    "/service/search-engine-marketing/": "LM-MEDIA-SEM-001-B",
+    "/service/search-engine-optimization-seo/": "LM-MEDIA-SEO-002-B",
+    "/service/social-media-marketing/": "LM-MEDIA-SMM-003-B",
+}
+
+
+def consultation_section(route):
+    grid = consultation_grid()
+    asset = next(a for a in CANDIDATES if Path(a["path"]).name.startswith(CONSULTATION_ART[route] + "-"))
+    img = grid.select_one(".production-contact-intro img")
+    img.attrs.update(src=media_url(asset), alt=asset["alt"], width=asset["width"], height=asset["height"], loading="lazy")
+    img.attrs.pop("fetchpriority", None)
+    return '<section class="wrap production-contact-section production-landing-consultation" id="contact" aria-label="Free growth consultation">'+str(grid)+'</section>'
+
+
+def consultation_grid():
     source = "landingpages/homepage-variant-hl"
     section = design_page(source).select_one(".hl-contact-grid")
-    rewrite_assets(section,source)
+    rewrite_assets(section, source)
     intro = section.find(recursive=False)
-    intro.attrs = {"class":"production-contact-intro"}
-    intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(old_h1(old))}</h1>').h1)
-    intro.img.attrs.pop("loading",None)
-    intro.img["fetchpriority"] = "high"
+    intro.attrs = {"class": "production-contact-intro"}
     panel = section.select_one(".lm-home-hero-audit")
-    panel.attrs = {"class":"panel production-contact-panel","aria-labelledby":"lead-form"}
+    panel.attrs = {"class": "panel production-contact-panel", "aria-labelledby": "lead-form"}
     panel.select_one("form").replace_with(parse(form_html()).form)
     panel.select_one("[data-audit-unavailable]").decompose()
     section["class"] = ["production-contact-grid"]
+    return section
+
+
+def contact(old,route):
+    section = consultation_grid()
+    intro = section.select_one(".production-contact-intro")
+    intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(old_h1(old))}</h1>').h1)
+    intro.img.attrs.pop("loading",None)
+    intro.img["fetchpriority"] = "high"
     details = '<section class="wrap production-contact-channels" aria-labelledby="contact-channels"><h2 id="contact-channels">Other ways to <strong>reach us.</strong></h2><div class="production-contact-channels-grid"><div><h3>Email us</h3><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p></div><div><h3>Call us</h3><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p></div><div><h3>Visit our office</h3><address>133 Westend Marg,<br>New Delhi 110030</address></div></div></section>'
     return '<main id="main" class="production-main production-contact-page" tabindex="-1"><section class="wrap production-contact-section">'+str(section)+'</section>'+details+'</main>'
 def landing(old,route,source):
@@ -306,6 +351,8 @@ def landing(old,route,source):
     rewrite_assets(d,source)
     main = d.main
     if not main: raise ValueError(source)
+    for existing in main.select(".hl-contact"):
+        existing.decompose()
     for f in main.select("form"):
         f.replace_with(parse(f'<a class="lm-btn primary large" href="{CONTACT}">Open contact form →</a>').a)
     for node in main.select("fieldset[disabled]"): node.decompose()
@@ -397,6 +444,7 @@ def build():
             else: shutil.copyfile(p,dest)
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
     shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
+    shutil.copyfile(ROOT/"src/theme.js",OUT/"assets/theme.js")
     for route,row in PAGES.items():
         old = archived(route)
         kind = row["content_type"]

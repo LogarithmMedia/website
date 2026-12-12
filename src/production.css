@@ -69,3 +69,19 @@ html:has(.production-contact-dialog[open]){overflow:hidden}
 @media(max-width:900px){.production-contact-grid{grid-template-columns:1fr;gap:32px}.production-contact-intro img{max-width:600px}.production-contact-panel .production-consultation{scroll-margin-block-start:180px}}
 @media(max-width:640px){.production-contact-channels-grid{grid-template-columns:1fr}.production-contact-intro h2{font-size:clamp(2.15rem,8vw,3rem)}.production-contact-panel .lm-audit-choices .lm-choice{padding-inline:10px}.production-contact-panel .lm-audit-choices .lm-choice:has(:checked){padding-inline:9px}}
 @media(forced-colors:active){.production-contact-panel{box-shadow:none;border:1px solid CanvasText}.production-contact-panel .lm-choice:has(:checked){border-color:Highlight;color:Highlight}}
+
+/* Shared landing consultation and brand controls. */
+.production-page .production-brand-icon{display:block;flex:none;width:38px;height:38px;object-fit:contain}
+.production-page .lm-site-top .wrap{gap:4px 20px}
+.production-theme-switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:0;background:transparent;color:#e6ecf7;font:inherit;cursor:pointer}
+.production-theme-switch[hidden]{display:none}
+.production-switch-track{display:inline-flex;align-items:center;width:36px;height:20px;padding:2px;border:1px solid #c2d4ff;border-radius:20px;background:#344157}
+.production-switch-track::before{content:"";width:14px;height:14px;border-radius:50%;background:#fff;transform:translateX(0)}
+.production-theme-switch[aria-checked=true] .production-switch-track{background:#174dd7}
+.production-theme-switch[aria-checked=true] .production-switch-track::before{transform:translateX(14px)}
+.production-page .lm-footer-specimen .lm-footer-word{font-size:clamp(1.5rem,7.4vw,8rem);font-weight:800;white-space:nowrap;letter-spacing:-.055em;line-height:1.1}
+.production-page .lm-footer-word span{font-weight:800;color:#aec4ff}
+.production-landing-consultation{margin-inline:auto;scroll-margin-top:24px}
+.production-contact-intro .mono{font:500 .75rem/1.6 var(--lm-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--btn-link)}
+@media(max-width:720px){.production-page .production-brand-icon{width:30px;height:30px}.production-page .lm-site-top .wrap{justify-content:space-between;gap:4px}.production-theme-switch{font-size:.72rem}}
+@media(forced-colors:active){.production-switch-track{border-color:ButtonText}.production-switch-track::before{background:ButtonText}.production-theme-switch[aria-checked=true] .production-switch-track{background:Highlight}}
