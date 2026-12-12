@@ -58,7 +58,9 @@ html:has(.production-contact-dialog[open]){overflow:hidden}
 .production-contact-panel .lm-choice:has(:focus-visible){outline:3px solid var(--lab-focus);outline-offset:3px}
 .production-contact-panel .lm-audit-choices .lm-choice:has(:checked){background:var(--lab-page);border:2px solid var(--btn-link);padding:7px 13px;color:var(--btn-link)}
 .production-contact-panel .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.production-contact-panel .lm-btn.ghost{padding-inline:0;text-decoration:underline}
+/* Clear form is a secondary text action in inline and popup consultations. */
+.production-consultation .lm-btn.ghost{min-height:44px;padding:8px 4px;border:0;border-radius:4px;background:transparent;color:var(--lab-text);box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+.production-consultation .lm-btn.ghost:is(:hover,:active){color:var(--btn-link);box-shadow:none;transform:none}
 .production-contact-channels{border-top:1px solid var(--lab-line);padding-top:clamp(28px,4vw,48px)}
 .production-contact-channels h2{font-size:clamp(1.6rem,2.5vw,2.25rem);margin-bottom:24px}
 .production-contact-channels-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
