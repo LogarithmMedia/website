@@ -1,0 +1,152 @@
+[
+  {
+    "width": 1440,
+    "path": "/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "menuOpen": "true",
+    "menuClosed": "false",
+    "cta": true,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/service/e-commerce/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/web-development/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/service/search-engine-optimization-seo/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/why-every-small-business-needs-digital-marketing-in-2026/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/author/admin/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "path": "/contact-us/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "form": true,
+    "fields": 6,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "menuOpen": "true",
+    "menuClosed": "false",
+    "cta": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/service/e-commerce/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/web-development/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/service/search-engine-optimization-seo/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/why-every-small-business-needs-digital-marketing-in-2026/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/author/admin/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "path": "/contact-us/",
+    "status": 200,
+    "h1": 1,
+    "overflow": false,
+    "enhanced": true,
+    "brokenImages": [],
+    "form": true,
+    "fields": 6,
+    "errors": []
+  }
+]

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?><?xml-stylesheet type='text/xsl' href='https://logarithmmedia.com/wp-content/plugins/google-sitemap-generator/sitemap.xsl'?><!-- sitemap-generator-url='http://www.arnebrachhold.de' sitemap-generator-version='4.1.26' -->
+<!-- generated-on='December 11, 2026 12:29 pm' -->
+<sitemapindex xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd' xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>	<sitemap>
+		<loc>https://logarithmmedia.com/sitemap-misc.xml</loc>
+		<lastmod>2026-11-19T11:36:36+00:00</lastmod>
+	</sitemap>
+	<sitemap>
+		<loc>https://logarithmmedia.com/post-sitemap.xml</loc>
+		<lastmod>2026-03-10T14:53:54+00:00</lastmod>
+	</sitemap>
+	<sitemap>
+		<loc>https://logarithmmedia.com/page-sitemap.xml</loc>
+		<lastmod>2026-11-19T11:36:36+00:00</lastmod>
+	</sitemap>
+</sitemapindex><!-- Request ID: d1e45b76fe591bfd2a613a74debf8c5a; Queries for sitemap: 5; Total queries: 66; Seconds: 0.01; Memory for sitemap: 1KB; Total memory: 26MB -->
