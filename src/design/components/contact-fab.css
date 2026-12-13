@@ -1,0 +1,118 @@
+/* LM-COMP-009 — quick contact: Call and WhatsApp, on every page.
+   Desktop: two round buttons stacked bottom-right, labelled on hover/focus.
+   Mobile (<=720px): a slim bottom bar with two labelled buttons; the page gains matching bottom padding.
+   It steps aside while the contact dialog or the mobile menu is open, near the top of the page,
+   and while a form, slider/marquee control or the footer's social links pass underneath (see contact-fab.js). */
+.lm-contact-fab{
+  --fab-size:48px;
+  --fab-wa:#14874a;
+  position:fixed;
+  z-index:30;
+  right:max(16px,env(safe-area-inset-right));
+  bottom:max(16px,env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:12px;
+  margin:0;
+  transition:opacity 180ms ease-out,transform 180ms ease-out,visibility 0s linear 0s;
+}
+[data-theme="dark"] .lm-contact-fab{--fab-wa:#3ddc7e}
+@media(min-width:1440px){.lm-contact-fab{--fab-size:52px;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}}
+.lm-contact-fab-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:var(--fab-size);
+  height:var(--fab-size);
+  padding:0;
+  border:1.5px solid var(--btn-edge);
+  border-radius:50%;
+  background:var(--btn-secondary-bg);
+  color:var(--btn-secondary-text);
+  box-shadow:var(--btn-shadow);
+  text-decoration:none;
+  transition:transform 90ms ease-out,box-shadow 90ms ease-out,background-color 180ms;
+  -webkit-tap-highlight-color:transparent;
+}
+.lm-contact-fab-btn svg{width:22px;height:22px;flex:none}
+.lm-contact-fab-call{background:var(--lm-blue);color:var(--lm-white)}
+.lm-contact-fab-call svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lm-contact-fab-wa svg{fill:var(--fab-wa);width:24px;height:24px}
+.lm-contact-fab-btn:hover{transform:translate(1px,1px);box-shadow:var(--btn-hover-shadow)}
+.lm-contact-fab-btn:active{transform:translate(3px,3px);box-shadow:none}
+.lm-contact-fab-btn:focus-visible{outline:3px solid var(--lab-focus);outline-offset:4px}
+.lm-contact-fab-btn .lm-contact-fab-new{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Desktop label: a small ink pill that slides out to the left on hover or keyboard focus.
+   On the mobile bar the same text is simply shown inside the button. */
+@media(min-width:721px){
+  .lm-contact-fab-label{
+    position:absolute;
+    right:calc(100% + 12px);
+    top:50%;
+    padding:7px 12px;
+    border-radius:var(--lm-radius-pill);
+    background:var(--lm-ink);
+    color:var(--lm-white);
+    font:600 .8125rem/1.3 var(--lm-font);
+    white-space:nowrap;
+    box-shadow:0 8px 20px -10px rgba(10,19,32,.55);
+    opacity:0;
+    visibility:hidden;
+    transform:translate(6px,-50%);
+    transition:opacity 150ms ease-out,transform 150ms ease-out,visibility 0s linear 150ms;
+    pointer-events:none;
+  }
+  [data-theme="dark"] .lm-contact-fab-label{background:var(--lm-white);color:var(--lm-ink)}
+  .lm-contact-fab-btn:is(:hover,:focus-visible) .lm-contact-fab-label{opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:0s}
+}
+/* Hidden states: before the script has placed it, after "data-away", and while overlays are open. */
+.lm-contact-fab[data-away],
+body:has(dialog[open]) .lm-contact-fab,
+body:has(.lm-site-menu[aria-expanded="true"]) .lm-contact-fab{
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:opacity 180ms ease-out,transform 180ms ease-out,visibility 0s linear 180ms;
+}
+@media(scripting:enabled){.lm-contact-fab:not([data-ready]){opacity:0;visibility:hidden;transition:none}}
+@media(max-width:720px){
+  body:has(.lm-contact-fab){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .lm-contact-fab{
+    left:0;
+    right:0;
+    bottom:0;
+    flex-direction:row;
+    align-items:stretch;
+    gap:10px;
+    padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    border-top:1px solid var(--lab-line);
+    background:color-mix(in srgb,var(--lab-card) 94%,transparent);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+    box-shadow:0 -10px 24px -18px rgba(10,19,32,.5);
+  }
+  .lm-contact-fab-btn{flex:1 1 auto;width:auto;height:48px;gap:8px;padding:0 12px;white-space:nowrap;border-radius:var(--lm-radius-pill);box-shadow:none;font:700 .9375rem/1.2 var(--lm-font)}
+  .lm-contact-fab-btn svg{width:20px;height:20px}
+  .lm-contact-fab-wa svg{width:21px;height:21px}
+  .lm-contact-fab-btn:hover,.lm-contact-fab-btn:active{transform:none;box-shadow:none}
+  .lm-contact-fab-btn:focus-visible{outline-offset:2px}
+}
+@media(max-width:340px){.lm-contact-fab-long{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .lm-contact-fab,.lm-contact-fab-btn,
+  .lm-contact-fab[data-away],body:has(dialog[open]) .lm-contact-fab,body:has(.lm-site-menu[aria-expanded="true"]) .lm-contact-fab{transition:none}
+  .lm-contact-fab-btn:hover,.lm-contact-fab-btn:active{transform:none}
+  .lm-contact-fab[data-away],body:has(dialog[open]) .lm-contact-fab,body:has(.lm-site-menu[aria-expanded="true"]) .lm-contact-fab{transform:none}
+}
+@media(min-width:721px) and (prefers-reduced-motion:reduce){.lm-contact-fab-label,.lm-contact-fab-btn:is(:hover,:focus-visible) .lm-contact-fab-label{transform:translate(0,-50%);transition:none}}
+@media(forced-colors:active){
+  .lm-contact-fab-btn{border:2px solid ButtonText;background:ButtonFace;color:ButtonText;box-shadow:none}
+  .lm-contact-fab-wa svg{fill:ButtonText}
+  .lm-contact-fab-btn:focus-visible{outline-color:Highlight}
+  .lm-contact-fab{border-color:CanvasText}
+}
+@media(forced-colors:active) and (min-width:721px){.lm-contact-fab-label{border:1px solid CanvasText}}
+@media print{.lm-contact-fab{display:none}body:has(.lm-contact-fab){padding-bottom:0}}
