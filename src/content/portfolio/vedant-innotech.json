@@ -1,0 +1,40 @@
+{
+  "slug": "vedant-innotech",
+  "route": "/portfolio/vedant-innotech/",
+  "client": "Vedant Innotech",
+  "industry": "Disaster management products",
+  "sector": "manufacturing",
+  "location": "Aurangabad, Maharashtra, India",
+  "services": ["proposals"],
+  "type": "Content & creative",
+  "featured": false,
+  "order": 5,
+  "title": "Business proposals and presentations for Vedant Innotech",
+  "seo": {
+    "title": "Vedant Innotech Proposals & Presentations | LogarithmMedia",
+    "description": "How LogarithmMedia created business proposals and presentations for Vedant Innotech, an Aurangabad-based maker of patented disaster management products."
+  },
+  "headline": "Proposal and presentation design for a maker of patented rescue and disaster management products.",
+  "outcome": "Business proposals and presentations for a company that makes patented rescue and disaster management products.",
+  "summary": [
+    "Vedant Innotech Pvt. Ltd. is an Aurangabad (Maharashtra) based company that designs, manufactures and supplies innovative, patented products for disasters and emergencies, including rescue kits, stretchers and body bags.",
+    "Its customers include government departments, semi-government organisations and private organisations such as industrial sites, oil refineries, airports, railway stations and hospitals."
+  ],
+  "challenge": [
+    {"lead": "Vedant Innotech needed professional business proposals and presentations to introduce its products and capabilities to prospective clients."},
+    "With specialised, patented products and a buyer base that spans government and industry, the company needed sales material that explains what it makes and who it serves clearly and consistently."
+  ],
+  "approach": [
+    "LogarithmMedia created business proposals and presentations for the company.",
+    {"list": ["Structured the company, product and capability information into business proposals", "Designed presentations to introduce Vedant Innotech and its products", "Kept layouts, typography and branding consistent across the documents"]}
+  ],
+  "deliverables": [
+    "Business proposals",
+    "Presentations"
+  ],
+  "link": {"href": "http://vedantinnotech.in/", "label": "Visit vedantinnotech.in"},
+  "images": [
+    {"id": "LM-MEDIA-PRT-003-A", "caption": "Vedant Innotech’s public website on desktop and mobile (captured December 2026). The proposals and presentations are client documents and are not shown here."},
+    {"id": "LM-MEDIA-PRT-003-B", "caption": "The vedantinnotech.in homepage on desktop."}
+  ]
+}

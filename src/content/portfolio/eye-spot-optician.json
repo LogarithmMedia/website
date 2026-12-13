@@ -1,0 +1,71 @@
+{
+  "slug": "eye-spot-optician",
+  "route": "/portfolio/social-media-marketing/",
+  "archive_route": "/portfolio/social-media-marketing/",
+  "category": {"label": "SMM", "route": "/case-category/smm/"},
+  "client": "Eye Spot Optician",
+  "industry": "Eyewear retail",
+  "sector": "retail",
+  "location": "New Delhi, India",
+  "timeline": "30 days",
+  "services": ["social"],
+  "type": "Case study",
+  "featured": true,
+  "order": 2,
+  "title": "Social Media Marketing",
+  "headline": "How a 30-day social strategy helped Eye Spot Optician turn local engagement into store visits.",
+  "outcome": "A 30-day social media rebuild that, in the owner’s words, left the channels buzzing with style questions and appointment requests.",
+  "summary": [
+    "Eye Spot Optician is a local eyewear retailer in New Delhi offering eyeglass frames, sunglasses and contact lenses.",
+    "LogarithmMedia rebuilt the store’s social media presence over a focused 30-day programme of content, community management and geo-targeted ads."
+  ],
+  "challenge": [
+    {"lead": "Eyespot Optician, a local eyewear retailer in New Delhi’s, offered a wide selection of eyeglass frames, sunglasses, and contact lenses—but the brand barely registered online"},
+    "At Logarithm Media Solutions, we help businesses distill their digital performance into clear, actionable strategies."
+  ],
+  "approach": [
+    "Over a focused 30-day program, we revamped their social media profile to highlight products, increase user interaction, and turn digital visibility into real store visits and sales.",
+    "Here’s our step-by-step approach for Eyespot Optician:",
+    {"list": ["Conducted a comprehensive audit of existing social platforms", "Studied competitors and eyewear trends in Delhi", "Built a content calendar focused on frames and accessories", "Produced high-quality product photos and carousel posts", "Created engaging reels featuring popular frames and styles", "Launched interactive posts like polls & giveaways", "Ran geo-targeted ads promoting offers and store visits", "Handled comments and messages in real time", "Delivered weekly performance reports and tweaks"], "ordered": true},
+    {"heading": "Content plan"},
+    "Our structured content plan included:",
+    {"list": ["Daily eye‑catching product highlights with pricing", "Reels showcasing seasonal collections and styling tips", "Customer testimonials featuring user‑generated images", "Polls like “Which frame suits you best?” to boost engagement", "Location‑specific ads driving nearby shoppers to the store", "Posts with clear CTAs for appointments and visits"]},
+    "Our goal was to create conversation, build audience trust, and guide followers straight into the store.",
+    {"heading": "Strategy and rationale"},
+    "We began by researching leading eyewear brands in Delhi and noticed that audience engagement peaked with lifestyle imagery, styling advice, and user stories.",
+    "So, instead of bland promotions, we focused on real-life styling tips, customer photos, and interactive micro-video stories. Each piece of content was crafted to feel relevant, discoverable, and approachable.",
+    "The final strategy wasn’t just about putting frames on people’s faces — it was about making those people feel part of the Eyespot community. Every comment, reel, and DM was handled with personality, and every post designed to invite conversation, not just impressions. That’s the shift that turned passive followers into active store customers.",
+    {"heading": "Logarithm Media Values"},
+    "At Logarithm Media Solutions, our guiding values are:",
+    {"list": ["We seize opportunities to innovate and scale businesses.", "We operate as one united, proactive team.", "We care deeply about client results and audience relationships."]},
+    "By putting these values at the heart of every project, we’re able to deliver strategies that don’t just meet marketing goals, but actively build community connections and brand loyalty. For us, it’s not about temporary numbers — it’s about sustainable, long-term visibility and growth."
+  ],
+  "deliverables": [
+    "Social media audit and competitor research",
+    "Content calendar for frames and accessories",
+    "Product photos and carousel posts",
+    "Reels on popular frames and styles",
+    "Polls, giveaways and interactive posts",
+    "Geo-targeted local ads",
+    "Comment and message management",
+    "Weekly performance reports"
+  ],
+  "tools": {
+    "intro": "Our toolkit for efficient execution included:",
+    "items": ["Meta Business Suite (Facebook & Instagram)", "Canva Pro for polished visuals", "CapCut for vibrant short-form reels", "Google Analytics to track website/DM conversions", "Later for scheduling and performance insights"]
+  },
+  "results": {
+    "items": [
+      "The result? Higher engagement, more online inquiries, and a visible uptick in store visits and frame sales."
+    ],
+    "source": "As reported in the original Eye Spot Optician case study published on logarithmmedia.com. No campaign figures were published."
+  },
+  "testimonial": {
+    "quote": "Our social channels were silent before; after just one month, they’re buzzing with posts, style questions—even appointment requests in our DMs. Logarithm Media gave our brand a fresh, engaging voice online. Thrilled with the results!",
+    "name": "Eyespot Optician",
+    "role": "Owner"
+  },
+  "images": [
+    {"id": "LM-MEDIA-PRT-002-A", "caption": "Eye Spot Optician · Social media marketing · New Delhi"}
+  ]
+}
