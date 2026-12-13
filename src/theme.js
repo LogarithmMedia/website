@@ -7,23 +7,24 @@
     const stored = localStorage.getItem(key);
     if (['light', 'dark', 'system'].includes(stored)) preference = stored;
   } catch {}
-  let toggle;
+  let toggles = [];
   function apply() {
     const dark = preference === 'system' ? system.matches : preference === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
-    if (toggle) toggle.setAttribute('aria-checked', String(dark));
+    for (const toggle of toggles) toggle.setAttribute('aria-checked', String(dark));
   }
   apply();
   system.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
-    toggle = document.querySelector('[data-theme-switch]');
-    if (!toggle) return;
+    toggles = document.querySelectorAll('[data-theme-switch]');
     apply();
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => {
-      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(key, preference); } catch {}
-      apply();
-    });
+    for (const toggle of toggles) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(key, preference); } catch {}
+        apply();
+      });
+    }
   });
 })();

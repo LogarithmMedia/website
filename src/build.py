@@ -5,6 +5,7 @@ import json
 import posixpath
 import re
 import shutil
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from xml.etree import ElementTree as ET
@@ -134,31 +135,19 @@ def rewrite_links(soup, source, route):
         if not new: a.decompose()
         else: a["href"] = new
 def shared_header(route):
-    s = design_page("pages/homepage")
-    h = s.select_one("header.lm-site-header")
-    rewrite_links(h, "pages/homepage", route)
-    brand = h.select_one(".lm-site-brand")
-    brand["href"] = "/"
-    brand.svg.replace_with(parse(f'<img class="production-brand-icon" src="{ASSETS}media/assets/brand/icon-bolt-96.webp" width="96" height="96" alt="LogarithmMedia lightning bolt" aria-hidden="true">').img)
-    h.select_one(".lm-site-top .wrap").append(parse('<button class="production-theme-switch" type="button" role="switch" aria-checked="false" hidden data-theme-switch><span>Dark mode</span><span class="production-switch-track" aria-hidden="true"></span></button>').button)
-    brand.attrs.pop("aria-label", None)
-    if route != "/": brand.attrs.pop("aria-current",None)
-    nav = h.select_one(".lm-site-list")
-    nav.append(parse('<li><a href="/author/admin/">Insights</a></li>').li)
-    return str(h)
-def shared_footer(route):
-    s = design_page("pages/homepage")
-    f = s.select_one("footer")
-    rewrite_links(f,"pages/homepage",route)
-    for a in f.select("a"):
-        if a.get("href") in ("/#faq-title", "/") and text(a) == "Frequently asked questions": a["href"] = "/#faq"
-        if a.get("href") == "/about-us/" and text(a) == "Our process": a.string = "About us"
-    word = f.select_one(".lm-footer-word")
-    word.clear()
-    word.append(parse('LOGARITHM<span>MEDIA.</span>'))
-    f.select_one(".lm-footer-bottom").clear()
-    f.select_one(".lm-footer-bottom").append(parse('<p>LogarithmMedia · New Delhi</p><nav aria-label="Legal"><a href="/privacy-cookie-policy/">Privacy &amp; Cookie Policy</a> · <a href="/terms-of-service/">Terms of Service</a> · <a href="/refund-cancellation-policy/">Refund &amp; Cancellation Policy</a> · <a href="/sitemap.html">Sitemap</a></nav>'))
-    return str(f)
+    source = "pages/homepage"
+    header = design_page(source).select_one(".lm-site-header")
+    rewrite_assets(header, source)
+    rewrite_links(header, source, route)
+    if route != "/":
+        del header.select_one(".lm-site-brand")["aria-current"]
+    return str(header)
+def shared_footer():
+    source = "pages/homepage"
+    footer = design_page(source).select_one(".lm-site-footer")
+    rewrite_assets(footer, source)
+    footer.select_one("[data-copyright-year]").string = str(date.today().year)
+    return str(footer)
 def metadata(old,route,design=None):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
     head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>', SPECULATION_RULES]
@@ -208,7 +197,7 @@ def document(route,old,main,design=None,classes="lm-template production-page"):
             section.section["id"] = "contact-consultation"
         content.main.append(section)
         main = str(content)
-    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer(route)+contact_dialog()+'</body></html>'
+    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer()+contact_dialog()+'</body></html>'
 def clean_archive(fragment, route):
     for node in fragment.select("script,style,link,iframe,form,button,object,embed,noscript,.comments-area,.pxl--author-info,.pxl--post-footer"):
         node.decompose()
