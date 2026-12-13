@@ -5,7 +5,7 @@
   const preference = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
   const rules = [
     ['h1, h2', 'heading'],
-    ['.demo-grid > article, .lm-trust-cards > article, .lm-service-card, .lm-process-card, .lm-faq-list > details', 'card'],
+    ['.demo-grid > article, .lm-trust-cards > article, .lm-service-card, .lm-process-card', 'card'],
     ['.lm-service-card .fig, .lm-project-mock', 'graphic'],
     ['.lm-project-cards > span, .lm-project-query', 'card'],
     ['.lm-process-marker', 'marker'],
@@ -130,12 +130,5 @@
   });
   visibility.observe(main, {subtree: true, attributes: true, attributeFilter: ['hidden']});
 
-  main.querySelectorAll('.lm-faq-list > details').forEach(details => {
-    details.addEventListener('toggle', () => {
-      const answer = details.querySelector('p');
-      if (details.open && answer && preference.matches) play(answer, 'heading');
-      else if (answer) cancel(answer);
-    });
-  });
   reset();
 })();
