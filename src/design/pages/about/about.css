@@ -1,0 +1,117 @@
+/* About page (/about-us/). Builds on the shared web-* landing system (hero, browser card, section intro,
+   split layout, reveals) and adds only the about-specific blocks. Everything is scoped to .about-page. */
+
+/* Hero */
+.about-page .web-hero .lm-home-hero-copy h1{font-size:clamp(2.3rem,3.9vw,4.3rem);max-width:none}
+.about-page .web-hero .lm-hero-line{white-space:nowrap}
+.about-page .about-browser{margin:0}
+.about-page .about-browser .web-browser-bar .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.about-page .about-browser .web-hero-art{background:var(--lab-card);aspect-ratio:16/10}
+.about-page .about-browser .web-main-art{object-fit:cover}
+.about-page .about-browser .web-browser-foot{min-height:4.25rem}
+
+/* Story */
+.about-page .about-photo img{display:block;aspect-ratio:16/10;object-fit:cover}
+.about-page .about-story h3{max-width:32ch;font-size:clamp(1.25rem,1.9vw,1.65rem)}
+.about-page .about-story p{max-width:38rem}
+.about-page .about-kicker{margin-top:clamp(1.5rem,3vw,2.25rem)}
+.about-page .about-beliefs{margin-top:.6rem}
+
+/* Process */
+.about-process{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,1.6vw,1.5rem);counter-reset:none}
+.about-step{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card);overflow:hidden}
+.about-step-media{background:color-mix(in srgb,var(--lm-blue-2) 5%,var(--lab-card));border-bottom:1px solid var(--lab-line)}
+.about-step-media img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
+.about-step-body{display:grid;align-content:start;gap:.45rem;padding:clamp(1.1rem,1.6vw,1.5rem)}
+.about-step-body .web-step{margin-bottom:.3rem;font-size:.75rem}
+.about-step h3{font-size:1.25rem}
+.about-step p{font-size:.93rem;line-height:1.6}
+
+/* Services */
+.about-services{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.75rem,1.2vw,1rem)}
+.about-services li{display:flex;min-width:0}
+.about-service{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;width:100%;min-height:5.5rem;padding:1.05rem 1.2rem;border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-page);color:var(--lab-text);text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.about-service:hover{border-color:var(--btn-link);box-shadow:0 16px 30px -20px rgb(29 79 216 / .45);transform:translateY(-2px)}
+.about-service:focus-visible{outline:3px solid var(--lab-focus);outline-offset:3px}
+.about-service-icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.8rem;background:color-mix(in srgb,var(--lm-blue-2) 12%,var(--lab-card));color:var(--btn-link)}
+.about-service-icon svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.about-service-text{display:grid;gap:.15rem;min-width:0}
+.about-service-text b{font-size:1rem;line-height:1.35}
+.about-service-text small{color:var(--lab-body);font-size:.86rem;line-height:1.45}
+.about-service-arrow{color:var(--btn-link);font-size:1.15rem;transition:transform .2s ease}
+.about-service:hover .about-service-arrow{transform:translate(2px,-2px)}
+.about-page .about-more{display:flex;justify-content:center;margin-top:clamp(1.75rem,3vw,2.5rem)}
+
+/* Why choose us: dark band */
+.about-page .about-why{background:var(--lm-ink);color:#fff;border-top:1px solid #344157}
+.about-page .about-why .web-section-head .mono{color:#a9c2ff}
+.about-page .about-why h2,.about-page .about-why h3{color:#fff}
+.about-page .about-why .web-section-head>p{color:#c9d2e0;border-inline-start-color:#344157}
+.about-why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,1.6vw,1.5rem)}
+.about-why-card{display:grid;align-content:start;gap:.7rem;padding:clamp(1.4rem,2.4vw,2.2rem);border:1px solid #344157;border-radius:var(--lm-radius-card);background:var(--lm-ink-2)}
+.about-why-card .mono{color:#a9c2ff}
+.about-why-card h3{font-size:clamp(1.25rem,1.6vw,1.5rem);line-height:1.25}
+.about-why-card p:not(.mono){color:#c9d2e0}
+.about-page .about-why :focus-visible{outline-color:#fff}
+[data-theme="dark"] .about-page .about-why{background:var(--lm-ink-2);border-block:1px solid var(--lm-ink-3)}
+[data-theme="dark"] .about-why-card{background:var(--lm-ink)}
+
+/* Team */
+.about-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.5rem)}
+.about-person{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.1rem,2vw,1.75rem);align-items:start;padding:clamp(1.4rem,2.6vw,2.25rem);border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card)}
+.about-avatar{display:grid;place-items:center;width:clamp(4.25rem,6vw,5.5rem);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,var(--lm-blue-2),var(--lm-blue) 55%,var(--lm-ink));color:#fff;font:800 clamp(1.2rem,1.8vw,1.6rem)/1 var(--lm-font);letter-spacing:.02em;box-shadow:0 0 0 4px var(--lab-card),0 0 0 5px color-mix(in srgb,var(--lm-blue-2) 45%,transparent)}
+.about-person h3{font-size:clamp(1.3rem,1.8vw,1.6rem);margin:.25rem 0 .55rem}
+.about-tags{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.about-tags li{padding:.2rem .65rem;border-radius:var(--lm-radius-pill);background:var(--lm-blue-soft);color:var(--lm-ink);font:600 .75rem/1.5 var(--lm-font)}
+[data-theme="dark"] .about-tags li{background:rgb(59 106 240 / .2);color:#d5e0ff}
+
+/* Contact CTA */
+.about-page .about-cta h2{max-width:16ch}
+.about-cta-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.about-contact-card{padding:clamp(1.4rem,2.6vw,2.25rem);border:1px solid #344157;border-radius:var(--lm-radius-card);background:var(--lm-ink-2)}
+.about-contact-card h3{color:#fff;font-size:1.3rem;margin-bottom:.6rem}
+.about-contact-card dl{margin:0}
+.about-contact-card dl>div{display:grid;gap:.15rem;padding:.9rem 0;border-top:1px solid #344157}
+.about-contact-card dt{color:#a9c2ff}
+.about-contact-card dd{margin:0;color:#fff;font-weight:600;overflow-wrap:anywhere}
+.about-contact-card a{color:#fff;text-underline-offset:4px}
+.about-contact-card a:hover{color:#a9c2ff}
+[data-theme="dark"] .about-page .about-cta{background:var(--lm-ink-2);border-color:var(--lm-ink-3)}
+[data-theme="dark"] .about-contact-card{background:var(--lm-ink)}
+
+/* Short desktop viewports (e.g. 1536x639): keep the heading, actions and image card above the fold. */
+@media(min-width:761px) and (max-height:760px){
+  .about-page .web-hero .web-hero-grid{min-height:0;padding-block:clamp(1.75rem,4.5vh,3rem)}
+  .about-page .web-hero .lm-home-hero-copy h1{font-size:clamp(2.2rem,min(3.9vw,7.4vh),4.3rem)}
+  .about-page .about-browser .web-hero-art{aspect-ratio:16/9}
+  .about-page .about-browser .web-browser-bar,.about-page .about-browser .web-browser-foot{padding-block:.65rem}
+  .about-page .about-browser .web-browser-foot{min-height:0}
+}
+@media(max-width:1099px){
+  .about-process{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:950px){
+  .about-page .web-hero .lm-home-hero-copy h1{font-size:clamp(2.2rem,4.6vw,3.6rem)}
+}
+@media(max-width:760px){
+  .about-page .web-hero .lm-home-hero-copy h1{font-size:clamp(2.1rem,9vw,3.4rem)}
+  .about-page .web-hero .lm-hero-line{white-space:normal}
+  .about-why-grid,.about-team{grid-template-columns:1fr}
+  .about-services{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .about-process{grid-template-columns:1fr}
+  .about-person{grid-template-columns:1fr}
+  .about-page .about-more .lm-btn,.about-cta-actions .lm-btn,.about-page .web-hero .actions .lm-btn{width:100%;justify-content:center}
+  .about-step-media img{aspect-ratio:2/1}
+}
+@media(prefers-reduced-motion:reduce){
+  .about-service,.about-service-arrow{transition:none}
+  .about-service:hover,.about-service:hover .about-service-arrow{transform:none}
+}
+@media(forced-colors:active){
+  .about-avatar{background:Canvas;color:CanvasText;border:2px solid CanvasText;box-shadow:none}
+  .about-service-icon,.about-tags li{border:1px solid CanvasText}
+  .about-why-card,.about-contact-card,.about-person,.about-step,.about-service{border-color:CanvasText}
+}
