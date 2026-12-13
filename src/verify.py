@@ -129,6 +129,65 @@ def verify_pages():
     check(request("/missing-route/")["status"]==404,"unknown_route")
     check(request("/healthz")["status"]==200,"health")
 
+def archived_case_text(old):
+    """Every sentence of an archived case study: narrative, lists, process accordion and testimonial."""
+    main=old.select_one("#pxl-content-main") or old.select_one("#pxl-main")
+    generic={build.old_h1(old),"Project Information","Logarithm Media Values","Service Steps","Description","Technology Used","Thoughts Behind the projects","Clients Feedback"}
+    chunks=[]
+    for h in main.select(".elementor-widget-pxl_heading h3"):
+        if normalized(h) and normalized(h) not in generic: chunks.append(normalized(h))
+    for node in main.select(".elementor-widget-pxl_text_editor p,.elementor-widget-pxl_text_editor li,.pxl-link li"):
+        chunks.append(normalized(node))
+    for node in main.select(".pxl-accordion .pxl--item .pxl-item--content"):
+        for part in re.split(r"<br\s*/?>",node.decode_contents(),flags=re.I):
+            chunks.append(normalized(soup(part)))
+    feedback=main.select_one(".pxl-clients-feedback1 .pxl-item-content")
+    if feedback: chunks.append(normalized(feedback).strip('“”"'))
+    # get_text(" ") puts a space between inline tags and punctuation; compare without it.
+    return [re.sub(r"\s+([,.;:!?])",r"\1",c) for c in chunks if c]
+def verify_portfolio():
+    projects=build.PORTFOLIO
+    check(len(projects)>=5,"portfolio_projects",len(projects))
+    hub=soup(request("/case-studies/")["body"])
+    hub_links=[a["href"] for a in hub.select(".pf-card-link")]
+    check(sorted(hub_links)==sorted(p["route"] for p in projects),"portfolio_hub_cards",hub_links)
+    check(not hub.select("[data-pf-item][hidden]"),"portfolio_hub_all_visible_without_js")
+    for button in hub.select("[data-pf-filter]"):
+        check(button.name=="button" and button.get("aria-pressed") in ("true","false"),"portfolio_filter_buttons",button.get("data-pf-value"))
+    check(hub.select_one("[data-pf-count][role=status]") is not None,"portfolio_live_count")
+    for route,(preset,_) in build.PORTFOLIO_CATEGORIES.items():
+        page=soup(request(route)["body"])
+        visible={a["href"] for a in page.select("[data-pf-item]:not([hidden]) .pf-card-link")}
+        check(visible=={p["route"] for p in projects if preset in p["services"]} and len(page.select("[data-pf-item]"))==len(projects),"portfolio_category_preset",route)
+    titles={}
+    for p in projects:
+        route=p["route"]
+        check(route in build.PAGES and build.PAGES[route]["content_type"]=="case_study","portfolio_route_mapped",route)
+        s=soup(request(route)["body"])
+        title=s.title.get_text(strip=True)
+        check(title not in titles,"portfolio_unique_title",(route,titles.get(title)))
+        titles[title]=route
+        description=s.select_one('meta[name="description"]')
+        if not p.get("archive_route"):
+            check(bool(description and description.get("content")),"portfolio_meta_description",route)
+            check(any(x.get("@type")=="CreativeWork" and x.get("url")==build.BASE+route for x in schemas(s)),"portfolio_schema",route)
+            check(normalized(s.h1)==p["title"],"portfolio_h1",route)
+        else:
+            text=re.sub(r"\s+([,.;:!?])",r"\1",normalized(s.select_one("main")))
+            for chunk in archived_case_text(build.archived(p["archive_route"])):
+                check(chunk in text,"portfolio_archived_text",(route,chunk[:80]))
+        for a in s.select('main a[target="_blank"]'):
+            check(set(a.get("rel",[]))>={"nofollow","noopener","noreferrer"},"portfolio_external_rel",(route,a.get("href")))
+        if p.get("link"):
+            check(any(a.get("href")==p["link"]["href"] for a in s.select('main a[target="_blank"]')),"portfolio_external_link",route)
+        check(s.select_one('main button[commandfor="contact-dialog"][command="show-modal"]') is not None,"portfolio_contact_cta",route)
+        if p.get("testimonial"):
+            check(p["testimonial"]["quote"] in normalized(s.select_one(".pf-quote")),"portfolio_testimonial",route)
+        related=s.select(".pf-related .pf-card-link")
+        check(2<=len(related)<=3 and route not in [a["href"] for a in related],"portfolio_related",route)
+        for image in p["images"]:
+            check(image["id"] in {a["id"] for a in build.CANDIDATES},"portfolio_catalog_image",(route,image["id"]))
+
 class TestRelay(socketserver.StreamRequestHandler):
     messages=[]
     def reply(self,data): self.wfile.write(data+b"\r\n"); self.wfile.flush()
@@ -199,6 +258,7 @@ def verify_contact():
 
 if __name__=="__main__":
     verify_pages()
+    verify_portfolio()
     verify_contact()
     result={"checks":dict(CHECKS),"total":sum(CHECKS.values()),"failures":FAILURES}
     (ROOT/"docs/verification.json").write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding="utf-8")
