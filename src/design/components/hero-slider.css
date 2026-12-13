@@ -1,0 +1,46 @@
+/* Hero slider: the landing-page "browser" card cross-fades between its visuals.
+   Markup contract (see hero-slider.js): [data-hero-slider] > [data-hero-slides] > [data-hero-slide] ×n,
+   plus [data-hero-caption] ×n and [data-hero-dot] ×n in the card's bottom strip. Without JavaScript only the
+   first slide and caption show and the controls stay hidden, so the card looks exactly like a static card. */
+[data-hero-slider]{--slide-duration:6s;--slide-fade:.9s}
+.web-hero-slides{display:grid;justify-self:stretch;align-self:stretch;inline-size:100%;block-size:100%;min-inline-size:0}
+.web-hero-slide{grid-area:1/1;display:grid;place-items:center;inline-size:100%;block-size:100%;min-inline-size:0;min-block-size:0}
+.web-hero-slide[hidden],.web-slide-caption[hidden]{display:none}
+[data-hero-slider].is-enhanced .web-hero-slide{opacity:0;visibility:hidden;transition:opacity var(--slide-fade) ease,visibility 0s linear var(--slide-fade)}
+[data-hero-slider].is-enhanced .web-hero-slide.is-active{opacity:1;visibility:visible;transition:opacity var(--slide-fade) ease,visibility 0s}
+
+/* Bottom strip: current visual's title and subtitle, then pause and slide indicators. */
+.web-slide-captions{display:grid;flex:1 1 auto;min-inline-size:0}
+.web-slide-caption{grid-area:1/1;align-self:center;min-inline-size:0}
+[data-hero-slider].is-enhanced .web-slide-caption{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+[data-hero-slider].is-enhanced .web-slide-caption.is-active{opacity:1;visibility:visible;transition:opacity .45s ease .15s,visibility 0s}
+.web-slide-controls{display:flex;flex:none;align-items:center;gap:.4rem}
+.web-slide-controls[hidden]{display:none}
+.web-slide-controls .lm-motion-toggle{--motion-size:2.75rem;box-shadow:none}
+.web-slide-dots{display:flex;align-items:center}
+.web-slide-dot{display:grid;place-items:center;inline-size:1.5rem;block-size:2.75rem;padding:0;border:0;border-radius:.5rem;background:none;color:var(--btn-link);cursor:pointer;transition:inline-size .35s ease}
+.web-slide-dot i{display:block;inline-size:.5rem;block-size:.3rem;border-radius:999px;background:color-mix(in srgb,var(--lab-muted) 45%,transparent);overflow:hidden;transition:inline-size .35s ease,background-color .2s ease}
+.web-slide-dot i::after{content:"";display:block;block-size:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+.web-slide-dot:hover i{background:color-mix(in srgb,var(--btn-link) 55%,transparent)}
+.web-slide-dot[aria-current=true]{inline-size:2.75rem}
+.web-slide-dot[aria-current=true] i{inline-size:2rem;background:color-mix(in srgb,var(--btn-link) 22%,transparent)}
+.web-slide-dot[aria-current=true] i::after{transform:none}
+.web-slide-dot:focus-visible{outline:3px solid var(--lab-focus);outline-offset:-3px}
+/* While auto-advancing, the current indicator fills over the slide's display time (the fill drives the timing). */
+[data-hero-slider][data-autoplay] .web-slide-dot[aria-current=true] i::after{animation:lm-hero-slide-progress var(--slide-duration) linear both;animation-play-state:paused}
+[data-hero-slider][data-autoplay][data-playing] .web-slide-dot[aria-current=true] i::after{animation-play-state:running}
+@keyframes lm-hero-slide-progress{from{transform:scaleX(0)}to{transform:none}}
+@media(max-width:460px){
+  .web-slide-controls{gap:.15rem}
+  .web-slide-controls .lm-motion-toggle{--motion-size:2.5rem}
+  .web-slide-dot{inline-size:1.25rem}
+  .web-slide-dot[aria-current=true]{inline-size:2rem}
+  .web-slide-dot[aria-current=true] i{inline-size:1.35rem}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-hero-slider].is-enhanced :is(.web-hero-slide,.web-slide-caption),.web-slide-dot,.web-slide-dot i{transition:none}
+}
+@media(forced-colors:active){
+  .web-slide-dot i{background:ButtonText}
+  .web-slide-dot[aria-current=true] i,.web-slide-dot[aria-current=true] i::after{background:Highlight}
+}

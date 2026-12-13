@@ -19,6 +19,11 @@
 .home-review-source{margin-bottom:1.2rem}
 .home-reviews blockquote{margin:1rem 0;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.6}
 .home-reviews .review-byline{font-size:.85rem;color:var(--lab-muted)}
+/* Two published review excerpts side by side, bylines aligned along the bottom. */
+.homepage-hl .home-reviews{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-reviews article{display:flex;flex-direction:column}
+.home-reviews .review-byline{margin-top:auto}
+@media(max-width:640px){.homepage-hl .home-reviews{grid-template-columns:1fr}}
 .homepage-hl .hs-scroll-copy .lm-btn{margin-top:1rem;white-space:normal}
 .homepage-hl .hl-contact-grid .actions{flex-wrap:wrap}
 @media(max-width:1050px){.homepage-hl .home-four,.homepage-hl .home-process{grid-template-columns:repeat(2,minmax(0,1fr))}}
