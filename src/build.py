@@ -199,6 +199,8 @@ def metadata(old,route,design=None):
         head.append(f'<link rel="stylesheet" href="{ASSETS}pages/blog/blog.css">')
         if PAGES[route]["content_type"] == "blog_post":
             head.append(f'<script defer src="{ASSETS}pages/blog/blog.js"></script>')
+    if route == "/sitemap.html":
+        head.append('<script defer src="/assets/sitemap.js"></script>')
     return "\n".join(head)
 def document(route,old,main,design=None,classes="lm-template production-page"):
     if PAGES[route]["content_type"] in ("home", "service_detail", "service_landing_page"):
@@ -1306,42 +1308,285 @@ def portfolio_detail(old, route):
     return document(route, old, main)
 
 
+SITEMAP_PORTFOLIO_DESCRIPTORS = {
+    "/portfolio/ppc-advertising/": "PPC advertising",
+    "/portfolio/social-media-marketing/": "Social media marketing",
+    "/portfolio/sabpuja/": "E-commerce website",
+    "/portfolio/nanimonia/": "YouTube & social media",
+    "/portfolio/vedant-innotech/": "Proposals & presentations",
+}
+
+SITEMAP_CASE_CATEGORIES = [
+    ("/case-category/advertisement/", "Google Ads & PPC projects"),
+    ("/case-category/smm/", "Social media projects"),
+]
+
+
 def sitemap_page(old, route):
-    groups = [
-        ("Main pages", []),
-        ("Services", []),
-        ("Case studies", []),
-        ("Insights & categories", []),
-        ("Legal", []),
+    company_items = [
+        ("/", "Home"),
+        ("/about-us/", "About us"),
+        ("/case-studies/", "Work & case studies"),
+        ("/digital-marketing/", "Packages & pricing"),
+        ("/author/admin/", "Insights"),
+        ("/contact-us/", "Contact"),
     ]
-    legal_routes = {"/privacy-cookie-policy/", "/terms-of-service/", "/refund-cancellation-policy/"}
+    core_services = [
+        ("/services-2/", "All services"),
+        ("/service/search-engine-optimization-seo/", "Search engine optimisation"),
+        ("/service/pay-per-click-ppc-advertising/", "Google Ads & PPC"),
+        ("/service/search-engine-marketing/", "Search engine marketing"),
+        ("/service/social-media-marketing/", "Social media marketing"),
+        ("/service/content-marketing/", "Content marketing"),
+        ("/service/email-marketing/", "Email marketing"),
+        ("/service/market-research/", "Market research"),
+        ("/service/web-design-development/", "Web design & development"),
+        ("/service/e-commerce/", "E-commerce"),
+    ]
+    landing_services = [
+        ("/web-development/", "Web development"),
+        ("/web-development-landing-uae/", "Website development (UAE)"),
+        ("/ecommerce-webdesign/", "E-commerce web design"),
+    ]
+    legal_items = [
+        ("/privacy-cookie-policy/", "Privacy & Cookie Policy"),
+        ("/terms-of-service/", "Terms of Service"),
+        ("/refund-cancellation-policy/", "Refund & Cancellation Policy"),
+    ]
+
+    company_items = [(r, lbl) for r, lbl in company_items if r in PAGES]
+    core_services = [(r, lbl) for r, lbl in core_services if r in PAGES]
+    landing_services = [(r, lbl) for r, lbl in landing_services if r in PAGES]
+    legal_items = [(r, lbl) for r, lbl in legal_items if r in PAGES]
+
+    work_projects = [
+        (p["route"], p["client"], SITEMAP_PORTFOLIO_DESCRIPTORS.get(p["route"], p["type"]))
+        for p in PORTFOLIO
+        if p["route"] in PAGES
+    ]
+    work_categories = [(r, lbl) for r, lbl in SITEMAP_CASE_CATEGORIES if r in PAGES]
+
+    idx = blog_index()
+    posts_by_cat = {cat_path: [] for cat_path in BLOG_CATEGORY_META if cat_path in PAGES}
+    for post in sorted(idx.values(), key=lambda p: (p["pub_iso"], p["route"]), reverse=True):
+        posts_by_cat.setdefault(post["cat_path"], []).append(post)
+
+    # Catch any future non-paginated 200 route in PAGES so nothing can be silently omitted.
+    placed = {
+        route,
+        *(r for r, _ in company_items),
+        *(r for r, _ in core_services),
+        *(r for r, _ in landing_services),
+        *(r for r, _, _ in work_projects),
+        *(r for r, _ in work_categories),
+        *(r for r, _ in legal_items),
+        *posts_by_cat.keys(),
+        *idx.keys(),
+    }
     for r, row in PAGES.items():
-        if r == route:
+        if r in placed or row["content_type"] in ("author_archive_paged", "category_archive_paged"):
             continue
+        fallback_lbl = old_h1(archived(r)) or re.sub(r"\s*[-–|]\s*Logarithm\s*Media.*$", "", text(archived(r).title) or r)
         ct = row["content_type"]
-        raw_label = text(archived(r).title) or r
-        label = "Digital Marketing Packages & Pricing" if r == "/digital-marketing/" else re.sub(r"\s*[-|]\s*Logarithm\s*Media.*$", "", raw_label)
-        if r in legal_routes:
-            groups[4][1].append((r, label))
-        elif ct in ("service_detail",) or r in ("/services-2/", "/digital-marketing/", "/web-development/", "/web-development-landing-uae/", "/ecommerce-webdesign/"):
-            groups[1][1].append((r, label))
-        elif ct in ("case_study", "case_study_index", "case_category_archive"):
-            groups[2][1].append((r, label))
-        elif ct in ("blog_post", "category_archive", "category_archive_paged", "author_archive", "author_archive_paged"):
-            groups[3][1].append((r, label))
+        if ct in ("service_detail", "service_landing_page"):
+            landing_services.append((r, fallback_lbl))
+        elif ct in ("case_study", "case_category_archive"):
+            work_categories.append((r, fallback_lbl))
         else:
-            groups[0][1].append((r, label))
-    cards = []
-    for idx, (name, items) in enumerate(groups, 1):
-        lis = "".join(f'<li><a href="{escape(r)}">{escape(lbl)}</a></li>' for r, lbl in items)
-        cards.append(
-            f'<section class="panel production-sitemap-card"><div class="production-sitemap-head">'
-            f'<p class="mono accent">0{idx} / {escape(name.upper())}</p>'
-            f'<span class="production-sitemap-count">{len(items)}</span></div>'
-            f'<h2>{escape(name)}</h2><ul>{lis}</ul></section>'
+            company_items.append((r, fallback_lbl))
+
+    def dir_link(href, label, group_key):
+        search = f"{label} {group_key} {href}".lower()
+        return (
+            f'<li data-sitemap-item data-search="{escape(search)}">'
+            f'<a class="sitemap-link" href="{escape(href)}">'
+            f'<span class="sitemap-link-label">{escape(label)}</span>'
+            f'<span class="sitemap-link-arrow" aria-hidden="true">&rarr;</span>'
+            f'</a></li>'
         )
-    grid = '<div class="production-sitemap-grid">' + "".join(cards) + '</div>'
-    return document(route, old, wrap_content("Sitemap", grid, route, eyebrow="SITE DIRECTORY", subtitle="Browse every published page, service, case study, and insight on LogarithmMedia.", layout_class="production-sitemap-layout"))
+
+    def work_link(href, client, role):
+        search = f"{client} {role} work case study portfolio {href}".lower()
+        return (
+            f'<li data-sitemap-item data-search="{escape(search)}">'
+            f'<a class="sitemap-link sitemap-link--work" href="{escape(href)}">'
+            f'<span class="sitemap-link-label"><span class="sitemap-work-client">{escape(client)}</span>'
+            f' <span class="sitemap-work-role">&mdash; {escape(role)}</span></span>'
+            f'<span class="sitemap-link-arrow" aria-hidden="true">&rarr;</span>'
+            f'</a></li>'
+        )
+
+    def card_head(num, eyebrow, heading_id, heading, count):
+        return (
+            f'<div class="sitemap-card-head">'
+            f'<div><p class="mono accent">{num} / {escape(eyebrow)}</p>'
+            f'<h2 id="{heading_id}">{escape(heading)}</h2></div>'
+            f'<span class="sitemap-count" data-sitemap-count>{count}</span>'
+            f'</div>'
+        )
+
+    company_card = (
+        f'<section class="panel sitemap-card sitemap-card--company" id="sitemap-company" aria-labelledby="sitemap-company-title" data-sitemap-section>'
+        f'{card_head("01", "COMPANY", "sitemap-company-title", "Company", len(company_items))}'
+        f'<ul class="sitemap-list" role="list">{"".join(dir_link(r, lbl, "company") for r, lbl in company_items)}</ul>'
+        f'</section>'
+    )
+
+    services_total = len(core_services) + len(landing_services)
+    services_sub = ""
+    if landing_services:
+        services_sub = (
+            f'<div class="sitemap-subgroup" data-sitemap-subgroup>'
+            f'<h3 class="mono sitemap-subhead">Dedicated landing pages</h3>'
+            f'<ul class="sitemap-list" role="list">{"".join(dir_link(r, lbl, "services landing") for r, lbl in landing_services)}</ul>'
+            f'</div>'
+        )
+    services_card = (
+        f'<section class="panel sitemap-card sitemap-card--services" id="sitemap-services" aria-labelledby="sitemap-services-title" data-sitemap-section>'
+        f'{card_head("02", "SERVICES", "sitemap-services-title", "Services", services_total)}'
+        f'<div class="sitemap-subgroup" data-sitemap-subgroup>'
+        f'<ul class="sitemap-list" role="list">{"".join(dir_link(r, lbl, "services") for r, lbl in core_services)}</ul>'
+        f'</div>'
+        f'{services_sub}'
+        f'</section>'
+    )
+
+    work_total = len(work_projects) + len(work_categories)
+    work_cat_html = ""
+    if work_categories:
+        work_cat_html = (
+            f'<div class="sitemap-subgroup" data-sitemap-subgroup>'
+            f'<h3 class="mono sitemap-subhead">Project categories</h3>'
+            f'<ul class="sitemap-list" role="list">{"".join(dir_link(r, lbl, "work case category") for r, lbl in work_categories)}</ul>'
+            f'</div>'
+        )
+    work_card = (
+        f'<section class="panel sitemap-card sitemap-card--work" id="sitemap-work" aria-labelledby="sitemap-work-title" data-sitemap-section>'
+        f'{card_head("03", "WORK", "sitemap-work-title", "Work & case studies", work_total)}'
+        f'<div class="sitemap-subgroup" data-sitemap-subgroup>'
+        f'<ul class="sitemap-list" role="list">{"".join(work_link(r, client, role) for r, client, role in work_projects)}</ul>'
+        f'</div>'
+        f'{work_cat_html}'
+        f'<p class="sitemap-card-foot mono">Filter by service or industry: <a href="/case-studies/">Browse all work &rarr;</a></p>'
+        f'</section>'
+    )
+
+    legal_card = (
+        f'<section class="panel sitemap-card sitemap-card--legal" id="sitemap-legal" aria-labelledby="sitemap-legal-title" data-sitemap-section>'
+        f'{card_head("04", "LEGAL", "sitemap-legal-title", "Legal", len(legal_items))}'
+        f'<ul class="sitemap-list" role="list">{"".join(dir_link(r, lbl, "legal policy") for r, lbl in legal_items)}</ul>'
+        f'<p class="sitemap-card-foot mono">For crawlers: <a href="/sitemap.xml">XML sitemap</a></p>'
+        f'</section>'
+    )
+
+    def article_li(post, cat_name):
+        search = f'{post["title"]} {cat_name} {post["cat_path"]} {post["route"]} insights blog'.lower()
+        meta_parts = []
+        if post["date_short"]:
+            meta_parts.append(f'<time datetime="{escape(post["date_iso"])}">{escape(post["date_short"])}</time>')
+        meta_parts.append(f'<span>{post["read_min"]} min read</span>')
+        meta_html = '<span aria-hidden="true"> &middot; </span>'.join(meta_parts)
+        return (
+            f'<li class="sitemap-article-item" data-sitemap-item data-search="{escape(search)}">'
+            f'<a class="sitemap-article-link" href="{escape(post["route"])}">'
+            f'<span class="sitemap-article-title">{escape(post["title"])}</span>'
+            f'<span class="sitemap-article-meta">{meta_html}</span>'
+            f'</a></li>'
+        )
+
+    compact_cats = []
+    wide_cats = []
+    for cat_path, posts in posts_by_cat.items():
+        cat_name, cat_desc = BLOG_CATEGORY_META.get(cat_path, (blog_category_label(cat_path), ""))
+        entry = (cat_path, cat_name, cat_desc, posts)
+        if len(posts) >= 8:
+            wide_cats.append(entry)
+        else:
+            compact_cats.append(entry)
+
+    def render_topic(cat_path, cat_name, cat_desc, posts, wide=False):
+        list_cls = "sitemap-article-grid" if wide else "sitemap-article-list"
+        desc_html = f'<p class="sitemap-cat-desc">{escape(cat_desc)}</p>' if wide and cat_desc else ""
+        items_html = "".join(article_li(p, cat_name) for p in posts)
+        block_cls = "sitemap-topic sitemap-topic--wide" if wide else "sitemap-topic"
+        return (
+            f'<div class="{block_cls}" data-sitemap-cat>'
+            f'<div class="sitemap-cat-head">'
+            f'<h3><a class="sitemap-cat-link" href="{escape(cat_path)}">'
+            f'<span>{escape(cat_name)}</span><span class="sitemap-cat-arrow" aria-hidden="true">&rarr;</span>'
+            f'</a></h3>'
+            f'<span class="sitemap-count" data-sitemap-count>{len(posts)}</span>'
+            f'</div>'
+            f'{desc_html}'
+            f'<ul class="{list_cls}" role="list">{items_html}</ul>'
+            f'</div>'
+        )
+
+    trio_html = "".join(render_topic(*entry, wide=False) for entry in compact_cats)
+    wide_html = "".join(render_topic(*entry, wide=True) for entry in wide_cats)
+    total_articles = len(idx)
+    total_topics = len(posts_by_cat)
+
+    insights_section = (
+        f'<section class="panel sitemap-insights" id="sitemap-insights" aria-labelledby="sitemap-insights-title" data-sitemap-section>'
+        f'<div class="sitemap-insights-head">'
+        f'<div><p class="mono accent">05 / INSIGHTS</p>'
+        f'<h2 id="sitemap-insights-title">Insights &amp; guides</h2></div>'
+        f'<div class="sitemap-insights-actions">'
+        f'<span class="sitemap-count" data-sitemap-count data-count-unit="articles" data-count-singular="article">{total_articles} articles &middot; {total_topics} topics</span>'
+        f'<a class="sitemap-all-link" href="/author/admin/">View all insights <span aria-hidden="true">&rarr;</span></a>'
+        f'</div>'
+        f'</div>'
+        f'<div class="sitemap-topic-trio" data-sitemap-trio>{trio_html}</div>'
+        f'{wide_html}'
+        f'</section>'
+    )
+
+    search_svg = '<svg class="sitemap-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+    clear_svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>'
+
+    main = (
+        '<main id="main" class="production-main sitemap-main" tabindex="-1" data-sitemap-root>'
+        '<section class="production-hero sitemap-hero">'
+        '<div class="wrap">'
+        '<nav class="production-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Sitemap</span></nav>'
+        '<div class="production-page-head">'
+        '<div><p class="mono accent">SITE DIRECTORY</p><h1>Sitemap</h1></div>'
+        '<p class="production-hero-sub">Every published page, service, client project, and insight on LogarithmMedia &mdash; organised so you can find what you need quickly.</p>'
+        '</div>'
+        '<div class="sitemap-bar">'
+        '<nav class="sitemap-jumps" aria-label="Jump to section">'
+        '<a class="sitemap-jump" href="#sitemap-company">Company</a>'
+        '<a class="sitemap-jump" href="#sitemap-services">Services</a>'
+        '<a class="sitemap-jump" href="#sitemap-work">Work</a>'
+        '<a class="sitemap-jump" href="#sitemap-legal">Legal</a>'
+        '<a class="sitemap-jump" href="#sitemap-insights">Insights</a>'
+        '</nav>'
+        '<div class="sitemap-search" data-sitemap-filter hidden>'
+        '<label class="sitemap-sr" for="sitemap-query">Find a page</label>'
+        f'<div class="sitemap-search-field">{search_svg}'
+        '<input id="sitemap-query" class="sitemap-input" type="search" placeholder="Find a page&hellip;" autocomplete="off" spellcheck="false" data-sitemap-input>'
+        f'<button type="button" class="sitemap-clear" data-sitemap-clear hidden aria-label="Clear search">{clear_svg}</button>'
+        '</div>'
+        '</div>'
+        '</div>'
+        '<div class="sitemap-status-bar" data-sitemap-status-bar hidden>'
+        '<p class="sitemap-status mono" data-sitemap-status role="status"></p>'
+        '<button type="button" class="lm-btn link sitemap-reset" data-sitemap-reset>Show all pages</button>'
+        '</div>'
+        '</div>'
+        '</section>'
+        '<div class="wrap sitemap-body">'
+        f'<div class="sitemap-core-grid" data-sitemap-core>{company_card}{services_card}{work_card}{legal_card}</div>'
+        f'{insights_section}'
+        '<div class="panel sitemap-empty" data-sitemap-empty hidden>'
+        '<p>No pages match &ldquo;<strong data-sitemap-empty-query></strong>&rdquo;.</p>'
+        '<button type="button" class="lm-btn secondary small" data-sitemap-reset>Show all pages</button>'
+        '</div>'
+        '</div>'
+        '</main>'
+    )
+    return document(route, old, main)
 
 
 PRICING_SEO = {
@@ -1941,6 +2186,7 @@ def build():
             else: shutil.copyfile(p,dest)
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
     shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
+    shutil.copyfile(ROOT/"src/sitemap.js",OUT/"assets/sitemap.js")
     shutil.copyfile(ROOT/"src/theme.js",OUT/"assets/theme.js")
     (OUT/"assets/vendor").mkdir(parents=True,exist_ok=True)
     shutil.copyfile(ROOT/"src/vendor/invokers-polyfill.js",OUT/"assets/vendor/invokers-polyfill.js")
