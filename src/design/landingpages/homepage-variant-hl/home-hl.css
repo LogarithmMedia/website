@@ -26,3 +26,10 @@
 @media(max-width:520px){.homepage-hl .home-four,.homepage-hl .home-secondary,.home-team{grid-template-columns:1fr}}
 @media(max-width:520px){.homepage-hl .home-secondary{grid-auto-rows:auto}}
 @media(max-width:380px){.homepage-hl .home-process{grid-template-columns:1fr}}
+/* Selected work: one published case study shown as a wide feature card. */
+.home-feature .web-project{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.home-feature .web-project-media{height:100%}
+.home-feature .web-project-text{display:grid;gap:.75rem;justify-items:start;padding:clamp(1.5rem,4vw,3.5rem)}
+.home-feature .web-project-text h3{font-size:clamp(1.6rem,2.6vw,2.25rem);margin:0}
+.home-feature .web-project-text p:not(.mono){font-size:1rem;max-width:34rem}
+@media(max-width:760px){.home-feature .web-project{grid-template-columns:1fr}}

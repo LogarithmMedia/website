@@ -155,7 +155,7 @@
 
 .hs-specimen{overflow:clip;overflow-clip-margin:12px}
 /* Scroll-led specimens. Without enhancement the chapters remain ordinary linked articles. */
-.hs-scroll-hint{margin-bottom:24px;color:var(--lab-muted)}
+
 .hs-scroll-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .hs-scroll-nav a{display:flex;gap:8px;align-items:center;padding:10px 14px;min-height:44px;border:1px solid var(--lab-line);border-radius:8px;color:var(--lab-text);text-decoration:none}
 .hs-scroll-nav a[aria-current=step]{border-color:var(--btn-link);box-shadow:inset 0 -3px var(--btn-link);font-weight:700}

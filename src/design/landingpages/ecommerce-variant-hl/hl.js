@@ -81,29 +81,6 @@
     }
   }
   const byId = id => document.getElementById(id);
-  const visitors = byId('hl-visits'), rate = byId('hl-rate'), aov = byId('hl-aov');
-  if (visitors && rate && aov) {
-    const number = new Intl.NumberFormat('en-IN', {maximumFractionDigits:0});
-    const money = value => '₹' + number.format(value);
-    function calculate(announce = false) {
-      const orders = Number(visitors.value) * Number(rate.value) / 100;
-      const revenue = orders * Number(aov.value);
-      byId('visits-value').value = number.format(visitors.value);
-      byId('rate-value').value = Number(rate.value).toFixed(1) + '%';
-      byId('aov-value').value = money(aov.value);
-      byId('hl-orders').textContent = number.format(orders);
-      byId('hl-revenue').textContent = money(revenue);
-      rate.setAttribute('aria-valuetext', byId('rate-value').value);
-      aov.setAttribute('aria-valuetext', byId('aov-value').value);
-      if (announce) byId('hl-model-status').textContent = number.format(orders) + ' estimated orders. Illustrative revenue ' + money(revenue) + '.';
-    }
-    [visitors, rate, aov].forEach(input => {
-      input.disabled = false;
-      input.addEventListener('input', () => calculate());
-      input.addEventListener('change', () => calculate(true));
-    });
-    calculate();
-  }
   const form = document.querySelector('[data-audit-form]');
   if (!form) return;
   const fields = [...form.querySelectorAll('[data-audit-field]')];

@@ -1,6 +1,7 @@
 /* Variant B adapts LM-SEC-002, 005-C, 005-D and 007-C using the existing tokens. */
 .seo-motion-page .seo-service-band{
   background:var(--lab-card);color:var(--lab-text);border-block:1px solid var(--lab-line);
+  --band-bg:var(--lab-card);--motion-bg:var(--lab-card);--motion-fg:var(--btn-link);
   --lab-focus:var(--btn-link);padding-block:clamp(1.5rem,3vw,2.2rem);
 }
 .seo-motion-page .seo-service-band .lm-service-band-list,
@@ -12,13 +13,6 @@
     .seo-motion-page .seo-service-band .lm-service-band-list li:nth-child(even){color:transparent;-webkit-text-stroke:1.35px var(--btn-link)}
   }
 }
-.seo-motion-page .seo-service-band .lm-service-band-head{position:relative;inset:auto;display:flex;justify-content:flex-end;margin:0 var(--lm-gutter) .5rem}
-.seo-motion-page .seo-service-band .lm-service-band-head button{
-  clip-path:none;inline-size:auto;block-size:auto;min-height:44px;padding:.3rem .75rem;overflow:visible;
-  border:1px solid var(--lab-muted);background:var(--lab-card);color:var(--lab-text);box-shadow:none
-}
-.seo-motion-page[data-motion=off] .seo-service-band .lm-service-band-track{animation-play-state:paused}
-.seo-story-section .hs-scroll-hint{font-size:.875rem;margin:0 0 1.25rem;color:var(--lab-muted)}
 .seo-story-section .hs-scroll-stage{background:var(--lab-card);border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);padding:clamp(.9rem,2vw,1.5rem)}
 .seo-story-section .hs-scroll-card{background:var(--lab-card);border-color:var(--lab-line);padding:clamp(1rem,3vw,2.5rem);min-height:0}
 .seo-story-section .hs-scroll-copy h3{font-size:clamp(1.5rem,3vw,2.75rem);line-height:1.13;letter-spacing:-.035em;margin:0 0 .75rem;max-width:18ch}
