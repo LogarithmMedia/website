@@ -1,0 +1,31 @@
+@media (min-width: 951px) and (max-height: 720px) {
+  .service-detail .web-hero-grid {
+    min-block-size: 0;
+    padding-block: var(--lm-space-6);
+  }
+
+  .service-detail .web-stage {
+    justify-self: center;
+    inline-size: min(100%, max(20rem, calc((100svh - 17rem) * 1.5)));
+    padding-block: 0;
+  }
+}
+
+@media (max-width: 460px) {
+  .service-detail .web-hero-grid {
+    padding-block-start: var(--lm-space-8);
+  }
+
+  .service-detail .web-challenge {
+    display: block;
+  }
+
+  .service-detail .web-challenge img {
+    aspect-ratio: 1.85;
+    block-size: auto;
+  }
+
+  .service-detail .web-challenge > div {
+    padding: var(--lm-space-4);
+  }
+}
