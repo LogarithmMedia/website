@@ -17,7 +17,6 @@
   function update() {
     root.dataset.motion = allowed() ? 'on' : 'off';
     motion.hidden = !preference.matches;
-    motion.textContent = enabled ? 'Pause motion' : 'Resume motion';
     motion.setAttribute('aria-pressed', String(!enabled));
     if (!allowed()) cancelAll();
   }
@@ -57,35 +56,8 @@
     }
   });
   update();
-  const select = document.getElementById('web-direction');
-  const defaultDirection = select.options[0].value;
-  const art = document.querySelector('.web-main-art');
-  const title = document.getElementById('visual-title');
-  const directions = JSON.parse(document.getElementById('web-directions').textContent);
-  function choose(key) {
-    if (!Object.hasOwn(directions, key)) return;
-    const direction = directions[key];
-    art.src = direction.src;
-    art.alt = direction.alt;
-    title.textContent = direction.label;
-    select.value = key;
-    if (allowed() && art.animate) {
-      const animation = art.animate([{opacity:.6,transform:'scale(.975)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out',id:'web-art-change'});
-      animations.set(art,animation);
-      animation.finished.catch(()=>{}).finally(()=>{if(animations.get(art)===animation)animations.delete(art);});
-    }
-  }
-  const url = new URL(location.href);
-  if (url.searchParams.has('hero')) choose(url.searchParams.get('hero'));
-  select.addEventListener('change', () => {
-    choose(select.value);
-    const updated = new URL(location.href);
-    if (select.value === defaultDirection) updated.searchParams.delete('hero');
-    else updated.searchParams.set('hero', select.value);
-    history.replaceState(null, '', updated);
-  });
   const summary = document.getElementById('project-summary');
-  document.querySelectorAll('input[name=project]').forEach(input => input.addEventListener('change', () => {
+  if (summary) document.querySelectorAll('input[name=project]').forEach(input => input.addEventListener('change', () => {
     summary.textContent = 'Selected: ' + input.value;
   }));
   document.querySelectorAll('.web-faq-list details').forEach(details => details.addEventListener('toggle', () => {
