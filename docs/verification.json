@@ -11,7 +11,7 @@
     "shared_navigation": 68,
     "no_preview_ui": 68,
     "indexable": 67,
-    "asset": 1925,
+    "asset": 2061,
     "internal_link": 3525,
     "image_alt": 708,
     "current_media": 708,
@@ -70,6 +70,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 10271,
+  "total": 10407,
   "failures": []
 }
