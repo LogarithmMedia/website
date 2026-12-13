@@ -99,3 +99,10 @@
 @media(max-width:1000px){.seo-metric-grid{grid-template-columns:1fr}.seo-metric-card{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto;align-items:center}.seo-report-action{grid-column:1/-1}.seo-bar-value,.seo-period{font-size:.75rem}}
 @media(max-width:760px){.seo-intent-grid,.seo-faq-grid{grid-template-columns:1fr}.seo-intent-card{grid-template-rows:auto auto auto}.seo-metric-card{grid-template-columns:1fr;grid-template-rows:auto auto auto}.seo-report-chart{height:9.5rem}.seo-bar-value,.seo-period{font-size:clamp(.6rem,2.2vw,.75rem)}}
 @media(forced-colors:active){.seo-report-bar{background:CanvasText;forced-color-adjust:none}.seo-audit-goals li::before{color:CanvasText}}
+/* Short desktop viewports (laptops, high Windows scaling, tall browser chrome): shrink the sticky stage so
+   scroll stories still fit innerHeight - 30 and keep their motion instead of falling back to a static list. */
+@media (min-width:681px) and (max-height:860px){
+  .is-scroll .hs-scroll-card{padding:clamp(16px,2.2vw,28px)}
+  .is-scroll .seo-story-art{max-height:clamp(200px,calc(100vh - 260px),434px)}
+  .is-scroll.hs-scrollstack .hs-scroll-display{padding-top:22px}
+}

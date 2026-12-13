@@ -88,6 +88,8 @@ if (scrollStories.length) {
   addEventListener('resize', measureStories);
   hsMotion.addEventListener('change', measureStories);
   measureStories();
+  // Images can change the stage height after first paint; measure again once the page has loaded.
+  addEventListener('load', measureStories, {once:true});
   document.fonts?.ready.then(measureStories);
 }
 
