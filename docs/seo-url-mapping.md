@@ -59,6 +59,9 @@ Archive captured 2026-12-11. The complete route inventory is in [seo-url-mapping
 | /service/web-design-development/ | Preview: pages/web/index.html | /service/web-design-development/ | 200 | Existing page; preserve design and copy; restore archived SEO and links |
 | /portfolio/ppc-advertising/ | Preview: templates/case-study/index.html + old-site-archive/pages/portfolio/ppc-advertising/index.md | /portfolio/ppc-advertising/ | 200 | Existing visual reference; reconstruct archived content and SEO |
 | /portfolio/social-media-marketing/ | Preview: templates/case-study/index.html + old-site-archive/pages/portfolio/social-media-marketing/index.md | /portfolio/social-media-marketing/ | 200 | Existing visual reference; reconstruct archived content and SEO |
+| /portfolio/vedant-innotech/ | src/content/portfolio/vedant-innotech.json | /portfolio/vedant-innotech/ | 200 | New owner-approved portfolio project page (no legacy URL); shared portfolio detail template |
+| /portfolio/nanimonia/ | src/content/portfolio/nanimonia.json | /portfolio/nanimonia/ | 200 | New owner-approved portfolio project page (no legacy URL); shared portfolio detail template |
+| /portfolio/sabpuja/ | src/content/portfolio/sabpuja.json | /portfolio/sabpuja/ | 200 | New owner-approved portfolio project page (no legacy URL); shared portfolio detail template |
 | /category/digital-marketing/ | old-site-archive/pages/category/digital-marketing/index.md | /category/digital-marketing/ | 200 | New generated archive listing; preserve post order, pagination and metadata |
 | /category/seo/ | old-site-archive/pages/category/seo/index.md | /category/seo/ | 200 | New generated archive listing; preserve post order, pagination and metadata |
 | /category/uncategorized/ | old-site-archive/pages/category/uncategorized/index.md | /category/uncategorized/ | 200 | New generated archive listing; preserve post order, pagination and metadata |

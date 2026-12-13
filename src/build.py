@@ -53,6 +53,8 @@ def parse(text):
 def source_file(path):
     return ARCHIVE / "_raw/html" / (path.strip("/") + ".html" if path.endswith(".html") else path.strip("/") + "/index.html" if path != "/" else "index.html")
 def archived(path):
+    if path in PORTFOLIO_NEW:
+        return parse(portfolio_head(PORTFOLIO_NEW[path]))
     return parse(source_file(path).read_bytes())
 def design_page(path):
     return parse((DESIGN / path / "index.html").read_bytes())
@@ -191,6 +193,8 @@ def metadata(old,route,design=None):
         resource(f'<link rel="stylesheet" href="{href}">', href)
     resource(f'<script defer src="{ASSETS}components/header.js"></script>', ASSETS+"components/header.js")
     head.append('<link rel="stylesheet" href="/assets/production.css"><script defer src="/assets/contact.js"></script>')
+    if route in PORTFOLIO_ROUTES:
+        head.append(f'<link rel="stylesheet" href="{ASSETS}components/portfolio.css"><script defer src="{ASSETS}components/portfolio.js"></script>')
     if route in PAGES and PAGES[route]["content_type"] in BLOG_CONTENT_TYPES:
         head.append(f'<link rel="stylesheet" href="{ASSETS}pages/blog/blog.css">')
         if PAGES[route]["content_type"] == "blog_post":
@@ -817,8 +821,8 @@ def legacy_media():
         ("logarithm-media4", "LM-MEDIA-BRD-001-A"),
         ("logarithm-media5", "LM-MEDIA-BRD-002-A"),
         ("logarithm-media7", "LM-MEDIA-BRD-001-A"),
-        ("case-study-ppc", "LM-MEDIA-WRK-003-A"),
-        ("case-study-smm", "LM-MEDIA-SMM-001-B"),
+        ("case-study-ppc", "LM-MEDIA-PRT-001-A"),
+        ("case-study-smm", "LM-MEDIA-PRT-002-A"),
         ("logarithmmedia-s-seo-services", "LM-MEDIA-SEO-001-B"),
         ("web-design-and-dev", "LM-MEDIA-WEB-HL-001-A"),
         ("e-commerce", "LM-MEDIA-ECOM-HUM-001-A"),
@@ -994,173 +998,306 @@ def legal_page(old, route):
     return document(route, old, wrap_content(title, main_html, route, eyebrow=f"LEGAL · UPDATED {updated.upper()}", subtitle=LEGAL_SUBTITLES[route], layout_class="production-legal-layout"))
 
 
-CASE_META = {
-    "/portfolio/ppc-advertising/": {
-        "eyebrow": "CASE STUDY · PAID SEARCH",
-        "subtitle": "How a geo-targeted Google Ads campaign drove local visibility and qualified enquiries for GSK Technologies.",
-        "category": ("Advertisement", "/case-category/advertisement/"),
-    },
-    "/portfolio/social-media-marketing/": {
-        "eyebrow": "CASE STUDY · SOCIAL MEDIA",
-        "subtitle": "How a 30-day social strategy helped Eye Spot Optician turn local engagement into store visits.",
-        "category": ("SMM", "/case-category/smm/"),
-    },
+# Portfolio: one JSON file per project in src/content/portfolio renders the Work hub cards, the
+# case-category views and every project detail page from the templates below.
+PORTFOLIO_DIR = ROOT / "src/content/portfolio"
+PORTFOLIO_SERVICES = {
+    "seo": "SEO",
+    "ppc": "Google Ads & PPC",
+    "social": "Social media",
+    "youtube": "YouTube",
+    "web": "Web development",
+    "ecommerce": "E-commerce",
+    "proposals": "Proposals & presentations",
 }
+PORTFOLIO_SERVICE_ROUTES = {
+    "seo": "/service/search-engine-optimization-seo/",
+    "ppc": "/service/pay-per-click-ppc-advertising/",
+    "social": "/service/social-media-marketing/",
+    "web": "/service/web-design-development/",
+    "ecommerce": "/service/e-commerce/",
+}
+# Values of the shared consultation form's service checkboxes (see server.SERVICES).
+PORTFOLIO_CONTACT_SERVICES = {"seo": "SEO", "ppc": "Google Ads", "social": "Social media", "youtube": "Social media", "web": "Web development", "ecommerce": "E-commerce"}
+PORTFOLIO_SECTORS = {"technology": "Technology services", "retail": "Retail", "manufacturing": "Manufacturing", "media": "Media & entertainment"}
+PORTFOLIO_CATEGORIES = {
+    "/case-category/advertisement/": ("ppc", "Paid search and Google Ads projects. This is the Work page, filtered to Google Ads & PPC."),
+    "/case-category/smm/": ("social", "Social media marketing projects. This is the Work page, filtered to social media."),
+}
+PORTFOLIO = sorted((json.loads(p.read_text(encoding="utf-8")) for p in PORTFOLIO_DIR.glob("*.json")), key=lambda p: p["order"])
+PORTFOLIO_BY_ROUTE = {p["route"]: p for p in PORTFOLIO}
+PORTFOLIO_NEW = {p["route"]: p for p in PORTFOLIO if not p.get("archive_route")}
+PORTFOLIO_ROUTES = {"/case-studies/", *PORTFOLIO_CATEGORIES, *PORTFOLIO_BY_ROUTE}
+# Card summaries reused by other landing pages: (eyebrow, one-line outcome, timeline · service).
+CASE_SUMMARIES = {p["route"]: (f'{p["client"]} · {p["location"]}', p["outcome"], " · ".join(filter(None, (p.get("timeline"), PORTFOLIO_SERVICES[p["services"][0]])))) for p in PORTFOLIO}
 
 
-def _clean_accordion_text(node):
-    raw_html = node.decode_contents()
-    parts = [text(parse(chunk)) for chunk in re.split(r"<br\s*/?>", raw_html, flags=re.I)]
-    lines = [p for p in parts if p]
-    if not lines:
+def portfolio_asset(image):
+    return next(a for a in CANDIDATES if a["id"] == image["id"])
+
+
+def portfolio_head(project):
+    """Archive-equivalent <head> for project pages that never existed on the old site."""
+    seo = project["seo"]
+    url = BASE + project["route"]
+    asset = portfolio_asset(project["images"][0])
+    image = BASE + media_url(asset)
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        "@id": url + "#project",
+        "name": project["title"],
+        "headline": project["title"],
+        "description": seo["description"],
+        "url": url,
+        "image": image,
+        "inLanguage": "en-IN",
+        "genre": [PORTFOLIO_SERVICES[s] for s in project["services"]],
+        "creator": {"@type": "Organization", "name": "LogarithmMedia", "url": BASE + "/"},
+        "about": {"@type": "Organization", "name": project["client"], **({"url": project["link"]["href"]} if project.get("link") else {})},
+        "isPartOf": {"@type": "CollectionPage", "name": "Case Studies", "url": BASE + "/case-studies/"},
+    }
+    metas = [
+        ("name", "description", seo["description"]),
+        ("name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"),
+        ("property", "og:locale", "en_US"),
+        ("property", "og:type", "article"),
+        ("property", "og:title", seo["title"]),
+        ("property", "og:description", seo["description"]),
+        ("property", "og:url", url),
+        ("property", "og:site_name", "LogarithmMedia"),
+        ("property", "og:image", image),
+        ("property", "og:image:width", str(asset["width"])),
+        ("property", "og:image:height", str(asset["height"])),
+        ("property", "og:image:type", "image/webp"),
+        ("name", "twitter:card", "summary_large_image"),
+        ("name", "twitter:site", "@Logarithmmedia"),
+    ]
+    tags = "".join(f'<meta {kind}="{escape(key)}" content="{escape(value)}">' for kind, key, value in metas)
+    return (f'<html><head><title>{escape(seo["title"])}</title>{tags}'
+            f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head>'
+            f'<body><h1>{escape(project["title"])}</h1></body></html>')
+
+
+def portfolio_dialog_button(label, project=None, cls="lm-btn primary"):
+    services = ",".join(dict.fromkeys(PORTFOLIO_CONTACT_SERVICES[s] for s in (project or {}).get("services", []) if s in PORTFOLIO_CONTACT_SERVICES))
+    return _dialog_button(label, cls=cls, services=services)
+
+
+def portfolio_external(project, cls="lm-btn secondary"):
+    link = project.get("link")
+    if not link:
         return ""
-    if lines[0].endswith(":") and len(lines) > 1:
-        intro = f"<p>{escape(lines[0])}</p>"
-        tail = ""
-        bullets = lines[1:]
-        if len(bullets) > 1 and bullets[-1].endswith(".") and len(bullets[-1]) > 75:
-            tail = f"<p>{escape(bullets[-1])}</p>"
-            bullets = bullets[:-1]
-        return intro + "<ul>" + "".join(f"<li>{escape(b)}</li>" for b in bullets) + "</ul>" + tail
-    return "".join(f"<p>{escape(line)}</p>" for line in lines)
+    return (f'<a class="{cls}" href="{escape(link["href"])}" target="_blank" rel="nofollow noopener noreferrer">'
+            f'{escape(link["label"])}<span class="pf-sr"> (opens in a new tab)</span> <span aria-hidden="true">&#8599;</span></a>')
 
 
-def case_study_page(old, route):
-    title = old_h1(old)
-    meta = CASE_META[route]
-    frag = parse(old_body(old, route))
-    details = []
-    for item in frag.select(".pxl-case-detail1 .pxl--item"):
-        lbl = text(item.select_one("label"))
-        if not lbl or lbl == "Client Rating":
-            continue
-        val = text(item.select_one("span"))
-        label_map = {"Client Name": "Client", "Problem": "Challenge", "Solving Time": "Timeline"}
-        lbl = label_map.get(lbl, lbl)
-        if lbl == "Challenge" and val == "online visibility":
-            val = "Low online visibility"
-        details.append((lbl, val))
-    details.append(("Category", f'<a href="{meta["category"][1]}">{escape(meta["category"][0])}</a>'))
-    dl_html = "<dl class=\"production-case-meta\">" + "".join(
-        f"<dt>{escape(k)}</dt><dd>{v if k == 'Category' else escape(v)}</dd>" for k, v in details
-    ) + "</dl>"
-
-    overview_card = (
-        '<aside class="panel production-case-overview">'
-        '<p class="mono accent">PROJECT OVERVIEW</p>'
-        '<h2>Engagement summary</h2>'
-        f'{dl_html}'
-        f'<div class="actions"><a class="lm-btn primary" href="{CONTACT}">Discuss a similar project &rarr;</a></div>'
-        '</aside>'
+def portfolio_card(project, heading="h3", hidden=False, eager=False):
+    asset = portfolio_asset(project["images"][0])
+    loading = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    tags = "".join(f"<li>{escape(PORTFOLIO_SERVICES[s])}</li>" for s in project["services"])
+    attrs = (f' data-pf-item data-service="{escape(" ".join(project["services"]))}" data-sector="{escape(project["sector"])}"'
+             f' data-order="{project["order"]}" data-name="{escape(project["client"].lower())}"')
+    return (
+        f'<li class="pf-item"{attrs}{" hidden" if hidden else ""}><article class="pf-card">'
+        f'<div class="pf-card-media"><img src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" {loading} decoding="async"></div>'
+        f'<div class="pf-card-body">'
+        f'<p class="pf-card-meta"><span class="pf-pill">{escape(project["type"])}</span><span>{escape(project["industry"])}</span></p>'
+        f'<{heading} class="pf-card-title"><a class="pf-card-link" href="{escape(project["route"])}">{escape(project["client"])}</a></{heading}>'
+        f'<p class="pf-card-outcome">{escape(project["outcome"])}</p>'
+        f'<ul class="pf-tags" aria-label="Services">{tags}</ul>'
+        f'<span class="pf-card-cta" aria-hidden="true">View project &rarr;</span>'
+        f'</div></article></li>'
     )
-    hero_split = f'<div class="production-case-hero"><div class="production-case-media">{art_html(artwork(route))}</div>{overview_card}</div>'
 
-    narrative = []
-    for widget in frag.select(".elementor-widget"):
-        if "pxl_heading" in widget.get("class", []):
-            h = text(widget.select_one("h3,h2"))
-            if not h or h in (title, "Logarithm Media Values", "Service Steps", "Clients Feedback"):
-                continue
-            narrative.append(f'<p class="production-case-lead">{escape(h)}</p>')
-        elif "pxl_text_editor" in widget.get("class", []):
-            inner = widget.select_one(".pxl-item--inner") or widget
-            for child in inner.children:
-                if getattr(child, "name", None) is None:
-                    continue
-                if child.name == "hr" or (child.name == "h2" and not text(child)):
-                    continue
-                if child.name in ("ol", "ul"):
-                    items = [text(li) for li in child.select("li") if text(li)]
-                    if items:
-                        narrative.append(f"<{child.name}>" + "".join(f"<li>{escape(i)}</li>" for i in items) + f"</{child.name}>")
-                elif text(child):
-                    narrative.append(str(child))
 
-    values = [text(li) for li in frag.select(".pxl-link li") if text(li)]
-    values_html = ""
-    if values:
-        values_html = (
-            '<section class="production-case-section">'
-            '<p class="mono accent">GUIDING PRINCIPLES</p>'
-            '<h2>How we approached the work</h2>'
-            '<ul class="production-case-values">' + "".join(f"<li>{escape(v)}</li>" for v in values) + "</ul>"
-            '</section>'
-        )
+def portfolio_count_text(shown, total, label=""):
+    noun = "project" if total == 1 else "projects"
+    return f'Showing <strong>{shown}</strong> of {total} {noun}' + (f' in {escape(label)}' if label else "")
 
-    steps_cards = []
-    for item in frag.select(".pxl-accordion .pxl--item"):
-        h = text(item.select_one(".pxl-item-accordion"))
-        c = item.select_one(".pxl-item--content")
-        if h and c:
-            heading = "Strategy &amp; Rationale" if "Thoughts" in h else escape(h)
-            steps_cards.append(f'<article class="panel"><p class="mono accent">{heading.upper()}</p>{_clean_accordion_text(c)}</article>')
-    steps_html = ""
-    if steps_cards:
-        steps_html = (
-            '<section class="production-case-section">'
-            '<div class="section-head"><div><p class="mono accent">EXECUTION</p>'
-            '<h2>Campaign blueprint <strong>and toolkit.</strong></h2></div>'
-            '<p>Structure, channels, and tools used during the engagement.</p></div>'
-            '<div class="demo-grid">' + "".join(steps_cards) + '</div></section>'
-        )
 
-    quote_html = ""
-    fb = frag.select_one(".pxl-clients-feedback1")
-    if fb:
-        q = text(fb.select_one(".pxl-item-content")).strip('“”"')
-        who = text(fb.select_one(".pxl-item--title")).replace("Technolgies", "Technologies")
-        pos = text(fb.select_one(".pxl-item--position"))
-        if q:
-            quote_html = (
-                '<section class="production-case-section">'
-                '<figure class="panel production-case-quote">'
-                '<p class="mono accent">CLIENT FEEDBACK</p>'
-                f'<blockquote>“{escape(q)}”</blockquote>'
-                f'<figcaption><strong>{escape(who)}</strong>{(" · " + escape(pos)) if pos else ""}</figcaption>'
-                '</figure></section>'
-            )
+def portfolio_listing(preset=""):
+    """Filterable, sortable card grid. Without JavaScript every card (or the preset view) stays visible."""
+    total = len(PORTFOLIO)
 
-    cta_html = (
-        '<section class="production-case-section"><div class="lm-template-cta">'
-        '<div><h2>Plan your next project.</h2><p>Explore how paid search, social media, and conversion-focused pages can work together.</p></div>'
-        f'<div class="actions"><a class="lm-btn secondary" href="/case-studies/">All case studies</a><a class="lm-btn primary" href="{CONTACT}">Request a free consultation &rarr;</a></div>'
+    def chips(kind, options, counts, label, active):
+        buttons = [f'<button type="button" class="pf-chip" data-pf-filter="{kind}" data-pf-value="" aria-pressed="{"false" if active else "true"}">All<span class="pf-chip-count" aria-hidden="true">{total}</span></button>']
+        for key, name in options.items():
+            if counts.get(key):
+                buttons.append(f'<button type="button" class="pf-chip" data-pf-filter="{kind}" data-pf-value="{key}" aria-pressed="{"true" if active == key else "false"}">{escape(name)}<span class="pf-chip-count" aria-hidden="true">{counts[key]}</span></button>')
+        return (f'<div class="pf-filter" role="group" aria-labelledby="pf-filter-{kind}"><p class="mono pf-filter-label" id="pf-filter-{kind}">{label}</p>'
+                f'<div class="pf-chips">{"".join(buttons)}</div></div>')
+
+    service_counts = {k: sum(k in p["services"] for p in PORTFOLIO) for k in PORTFOLIO_SERVICES}
+    sector_counts = {k: sum(p["sector"] == k for p in PORTFOLIO) for k in PORTFOLIO_SECTORS}
+    shown = [p for p in PORTFOLIO if not preset or preset in p["services"]]
+    toolbar = (
+        '<div class="pf-toolbar" data-pf-toolbar hidden>'
+        + chips("service", PORTFOLIO_SERVICES, service_counts, "Service", preset)
+        + chips("sector", PORTFOLIO_SECTORS, sector_counts, "Industry", "")
+        + '<div class="pf-sort"><label class="mono pf-filter-label" for="pf-sort">Sort by</label>'
+          '<select class="lm-select" id="pf-sort" data-pf-sort><option value="featured">Featured</option><option value="az">Client A–Z</option></select></div>'
+        + '</div>'
+    )
+    status_label = PORTFOLIO_SERVICES[preset] if preset else ""
+    status = (f'<div class="pf-status"><p class="pf-count" data-pf-count role="status">{portfolio_count_text(len(shown), total, status_label)}</p>'
+              f'<button type="button" class="lm-btn link pf-reset" data-pf-reset hidden>Show all projects</button>'
+              + ('' if not preset else '<noscript><a class="lm-btn link" href="/case-studies/">Show all projects</a></noscript>') + '</div>')
+    cards = "".join(portfolio_card(p, hidden=bool(preset) and p not in shown, eager=i == 0) for i, p in enumerate(PORTFOLIO))
+    empty = '<p class="pf-empty" data-pf-empty hidden>No projects match these filters yet. <button type="button" class="lm-btn link" data-pf-reset>Show all projects</button></p>'
+    return (f'<div class="pf-listing" data-pf-listing data-pf-preset="{preset}" data-pf-total="{total}">'
+            f'{toolbar}{status}<ul class="pf-grid" data-pf-grid aria-label="Client projects">{cards}</ul>{empty}</div>')
+
+
+def portfolio_cta(project=None):
+    heading = "Have a similar project in mind?" if project else "Plan your next project."
+    body = ("Tell us what you want to achieve and we will recommend the right mix of services."
+            if project else "Discuss your goals and the channels that can help you reach them.")
+    second = '<a class="lm-btn secondary" href="/case-studies/">All work</a>' if project else ""
+    return (f'<section class="section pf-cta" aria-labelledby="pf-cta-title"><div class="wrap lm-template-cta">'
+            f'<div><h2 id="pf-cta-title">{heading}</h2><p>{body}</p></div>'
+            f'<div class="actions">{second}{portfolio_dialog_button("Discuss your project &rarr;", project)}</div></div></section>')
+
+
+def portfolio_hub(old, route):
+    REPORT.append(("approved_design_heading", route, old_h1(old) + " -> Explore our work."))
+    main = (
+        '<main id="main" class="production-main pf-page" tabindex="-1">'
+        '<section class="hero lm-template-intro pf-intro"><div class="wrap">'
+        '<p class="mono accent">WORK</p><h1>Explore our <strong>work.</strong></h1>'
+        '<p class="lead">Client projects across paid search, social media, YouTube, websites, e-commerce and sales collateral. Filter by service or industry to find work like yours.</p>'
         '</div></section>'
+        '<section class="section pf-hub" aria-labelledby="pf-work-title"><div class="wrap">'
+        '<h2 class="pf-sr" id="pf-work-title">Client projects</h2>'
+        f'{portfolio_listing()}</div></section>'
+        f'{portfolio_cta()}</main>'
     )
-    body = f'{hero_split}<div class="production-case-body"><div class="production-case-narrative">{"".join(narrative)}</div>{steps_html}{values_html}{quote_html}{cta_html}</div>'
-    return document(route, old, wrap_content(title, body, route, eyebrow=meta["eyebrow"], subtitle=meta["subtitle"], layout_class="production-case-layout"))
+    return document(route, old, main)
 
 
-CASE_SUMMARIES = {
-    "/portfolio/ppc-advertising/": ("GSK Technologies · Folsom, PA", "A 3-week location-focused Google Ads campaign targeting high-intent managed IT keywords to drive local awareness and qualified enquiries.", "3 weeks · Paid search"),
-    "/portfolio/social-media-marketing/": ("Eye Spot Optician · New Delhi", "A 30-day social media rebuild combining product highlights, styling reels, interactive posts, and geo-targeted local ads.", "30 days · Social media"),
-}
-
-
-def case_category_page(old, route):
+def portfolio_category(old, route):
+    preset, lead = PORTFOLIO_CATEGORIES[route]
     title = old_h1(old)
-    frag = parse(old_body(old, route))
-    cards = []
-    for art_node in frag.select("article.pxl-item--archive"):
-        link = art_node.select_one(".pxl-item--title a[href]")
-        if not link:
-            continue
-        href = link["href"]
-        card_title = text(link)
-        eyebrow, summary, timeline = CASE_SUMMARIES.get(href, ("CASE STUDY", text(art_node.select_one(".pxl-item--excerpt")), ""))
-        img = art_html(artwork(href))
-        cards.append(
-            f'<article class="web-project"><div class="web-project-media">{img}</div>'
-            f'<div class="web-project-text"><p class="mono accent">{escape(eyebrow)}</p>'
-            f'<h3>{escape(card_title)}</h3><p>{escape(summary)}</p>'
-            f'<p class="mono">{escape(timeline)}</p>'
-            f'<a class="store-link" href="{escape(href)}">Read case study <span aria-hidden="true">&rarr;</span></a></div></article>'
-        )
-    grid = (
-        '<div class="web-projects production-case-grid">' + "".join(cards) + '</div>'
-        '<div class="actions" style="margin-top:32px"><a class="lm-btn secondary" href="/case-studies/">View all work &rarr;</a>'
-        f'<a class="lm-btn primary" href="{CONTACT}">Request a free consultation &rarr;</a></div>'
+    main = (
+        '<main id="main" class="production-main pf-page" tabindex="-1">'
+        '<section class="hero lm-template-intro pf-intro"><div class="wrap">'
+        f'<p class="mono production-crumb"><a href="/">Home</a> / <a href="/case-studies/">Work</a> / {escape(title)}</p>'
+        f'<p class="mono accent">CASE CATEGORY</p><h1>{escape(title)}</h1><p class="lead">{escape(lead)}</p>'
+        '</div></section>'
+        '<section class="section pf-hub" aria-labelledby="pf-work-title"><div class="wrap">'
+        f'<h2 class="pf-sr" id="pf-work-title">{escape(title)} projects</h2>'
+        f'{portfolio_listing(preset)}</div></section>'
+        f'{portfolio_cta()}</main>'
     )
-    return document(route, old, wrap_content(title, grid, route, eyebrow="CASE CATEGORY", subtitle=f"Published client engagements filed under {title}.", layout_class="production-case-layout"))
+    return document(route, old, main)
+
+
+def portfolio_blocks(blocks):
+    out = []
+    for block in blocks:
+        if isinstance(block, str):
+            out.append(f"<p>{escape(block)}</p>")
+        elif "lead" in block:
+            out.append(f'<p class="pf-lead">{escape(block["lead"])}</p>')
+        elif "heading" in block:
+            out.append(f'<h3>{escape(block["heading"])}</h3>')
+        elif "list" in block:
+            tag = "ol" if block.get("ordered") else "ul"
+            out.append(f'<{tag} class="pf-list">' + "".join(f"<li>{escape(item)}</li>" for item in block["list"]) + f"</{tag}>")
+    return "".join(out)
+
+
+def portfolio_related(project, count=3):
+    def score(other):
+        return (-len(set(other["services"]) & set(project["services"])), other["sector"] != project["sector"], other["order"])
+    return sorted((p for p in PORTFOLIO if p is not project), key=score)[:count]
+
+
+def portfolio_detail(old, route):
+    project = PORTFOLIO_BY_ROUTE[route]
+    hero_asset = portfolio_asset(project["images"][0])
+    services_html = "".join(
+        f'<li><a href="{PORTFOLIO_SERVICE_ROUTES[s]}">{escape(PORTFOLIO_SERVICES[s])}</a></li>' if s in PORTFOLIO_SERVICE_ROUTES else f"<li>{escape(PORTFOLIO_SERVICES[s])}</li>"
+        for s in project["services"])
+    facts = [("Client", escape(project["client"])), ("Industry", escape(project["industry"])), ("Location", escape(project["location"]))]
+    if project.get("year"):
+        facts.append(("Year", escape(str(project["year"]))))
+    if project.get("timeline"):
+        facts.append(("Timeline", escape(project["timeline"])))
+    facts.append(("Services", f'<ul class="pf-tags">{services_html}</ul>'))
+    if project.get("category"):
+        facts.append(("Category", f'<a href="{project["category"]["route"]}">{escape(project["category"]["label"])}</a>'))
+    if project.get("link"):
+        href = project["link"]["href"]
+        shown = project["link"].get("display") or re.sub(r"^https?://(www\.)?", "", href).rstrip("/")
+        facts.append(("Online", f'<a href="{escape(href)}" target="_blank" rel="nofollow noopener noreferrer">{escape(shown)}<span class="pf-sr"> (opens in a new tab)</span></a>'))
+    facts_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+    hero = (
+        '<section class="pf-hero"><div class="wrap">'
+        f'<p class="mono production-crumb"><a href="/">Home</a> / <a href="/case-studies/">Work</a> / {escape(project["client"])}</p>'
+        '<div class="pf-hero-grid"><div class="pf-hero-copy">'
+        f'<p class="mono accent">{escape(project["type"].upper())} · {escape(project["client"].upper())}</p>'
+        f'<h1>{escape(project["title"])}</h1><p class="pf-hero-lead">{escape(project["headline"])}</p>'
+        f'<div class="actions">{portfolio_dialog_button("Discuss a similar project &rarr;", project)}{portfolio_external(project)}</div></div>'
+        f'<aside class="panel pf-facts" aria-labelledby="pf-facts-title"><p class="mono accent" id="pf-facts-title">PROJECT OVERVIEW</p><dl>{facts_html}</dl></aside>'
+        '</div>'
+        f'<figure class="pf-hero-media"><img src="{media_url(hero_asset)}" alt="{escape(hero_asset["alt"])}" width="{hero_asset["width"]}" height="{hero_asset["height"]}" loading="eager" fetchpriority="high" decoding="async">'
+        + (f'<figcaption>{escape(project["images"][0]["caption"])}</figcaption>' if project.get("link") else "")
+        + '</figure></div></section>'
+    )
+    sections = []
+
+    def section(key, eyebrow, title, content):
+        sections.append((key, eyebrow, title, content))
+
+    section("overview", "OVERVIEW", "About the <strong>client.</strong>", portfolio_blocks(project["summary"]))
+    section("challenge", "THE CHALLENGE", "What they <strong>needed.</strong>", portfolio_blocks(project["challenge"]))
+    section("approach", "WHAT WE DID", "Our <strong>approach.</strong>", portfolio_blocks(project["approach"]))
+    deliver = '<ul class="pf-deliverables">' + "".join(f"<li>{escape(d)}</li>" for d in project["deliverables"]) + "</ul>"
+    if project.get("tools"):
+        tools = project["tools"]
+        deliver += f'<h3>Tools used</h3><p>{escape(tools["intro"])}</p><ul class="pf-tags pf-tools">' + "".join(f"<li>{escape(t)}</li>" for t in tools["items"]) + "</ul>"
+    section("deliverables", "DELIVERABLES", "What we <strong>delivered.</strong>", deliver)
+    if project.get("results"):
+        results = project["results"]
+        section("results", "RESULTS", "What <strong>changed.</strong>",
+                '<ul class="pf-results">' + "".join(f"<li>{escape(r)}</li>" for r in results["items"]) + "</ul>"
+                f'<p class="pf-source">{escape(results["source"])}</p>')
+    body = "".join(
+        f'<section class="pf-section" aria-labelledby="pf-{key}"><div class="pf-section-head">'
+        f'<p class="mono accent">{i:02d} / {eyebrow}</p><h2 id="pf-{key}">{title}</h2></div>'
+        f'<div class="pf-section-body">{content}</div></section>'
+        for i, (key, eyebrow, title, content) in enumerate(sections, 1))
+    if project.get("testimonial"):
+        t = project["testimonial"]
+        body += (
+            '<section class="pf-quote-section" aria-label="Client feedback"><figure class="pf-quote">'
+            '<p class="mono accent">CLIENT FEEDBACK</p>'
+            f'<blockquote><p>“{escape(t["quote"])}”</p></blockquote>'
+            f'<figcaption><strong>{escape(t["name"])}</strong> · {escape(t["role"])}</figcaption></figure></section>'
+        )
+    gallery = project["images"][1:]
+    if gallery:
+        figures = []
+        for image in gallery:
+            asset = portfolio_asset(image)
+            figures.append(f'<figure><img src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" loading="lazy" decoding="async"><figcaption>{escape(image["caption"])}</figcaption></figure>')
+        body += (
+            '<section class="pf-gallery-section" aria-labelledby="pf-gallery"><div class="section-head"><div>'
+            '<p class="mono accent">GALLERY</p><h2 id="pf-gallery">Project <strong>gallery.</strong></h2></div>'
+            '<p>Screens captured from the live site or channel.</p></div>'
+            f'<div class="pf-gallery">{"".join(figures)}</div></section>'
+        )
+    related = "".join(portfolio_card(p) for p in portfolio_related(project))
+    body += (
+        '<section class="pf-related" aria-labelledby="pf-more-work"><div class="section-head"><div>'
+        '<p class="mono accent">MORE WORK</p><h2 id="pf-more-work">More client <strong>projects.</strong></h2></div>'
+        '<p><a class="lm-btn link" href="/case-studies/">View all work &rarr;</a></p></div>'
+        f'<ul class="pf-grid" aria-label="More client projects">{related}</ul></section>'
+    )
+    main = (f'<main id="main" class="production-main pf-page pf-detail" tabindex="-1">{hero}'
+            f'<div class="wrap pf-body">{body}</div>{portfolio_cta(project)}</main>')
+    return document(route, old, main)
 
 
 def sitemap_page(old, route):
@@ -1817,6 +1954,8 @@ def build():
             page = uae_web_landing_page(old, route)
         elif route == "/sitemap.html":
             page = sitemap_page(old, route)
+        elif route == "/case-studies/":
+            page = portfolio_hub(old, route)
         elif (source.startswith(("pages/","landingpages/")) and source.endswith("/index.html") and (DESIGN/source).is_file()):
             page = landing(old,route,source.rsplit("/",1)[0])
         elif route == "/ecommerce-webdesign/":
@@ -1825,9 +1964,9 @@ def build():
         elif route in LEGAL_SUBTITLES:
             page = legal_page(old, route)
         elif kind == "case_study":
-            page = case_study_page(old, route)
+            page = portfolio_detail(old, route)
         elif kind == "case_category_archive":
-            page = case_category_page(old, route)
+            page = portfolio_category(old, route)
         else:
             title = old_h1(old) or ("Digital Marketing" if route=="/digital-marketing/" else "Web Development")
             body = old_body(old,route)
