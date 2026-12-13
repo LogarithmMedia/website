@@ -75,6 +75,8 @@
       preference.addEventListener('change', measure);
       new MutationObserver(measure).observe(document.body, {attributes:true, attributeFilter:['data-motion']});
       document.fonts?.ready.then(measure);
+      // Images can change the stage height after first paint; measure again once the page has loaded.
+      addEventListener('load', measure, {once:true});
       measure();
     }
   }

@@ -70,3 +70,9 @@
 @media(max-width:680px){.hl-journey-panel,.hl-platforms,.hl-operations{grid-template-columns:1fr}.hl-journey-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.hl-process,.hl-results{grid-template-columns:1fr}}
 @media(forced-colors:active){.hl-journey-nav button[aria-pressed=true]{border:2px solid Highlight;color:Highlight}}
+/* Short desktop viewports: cap the journey artwork so the sticky stage fits innerHeight - 32 and the
+   scroll-driven framework keeps running instead of falling back to tabs. */
+@media (min-width:681px) and (max-height:860px){
+  .hl-journey-track.is-scroll .hl-journey-panel img{max-height:clamp(180px,calc(100vh - 250px),480px)}
+  .hl-journey-track.is-scroll .hl-journey{padding-block:20px}
+}
