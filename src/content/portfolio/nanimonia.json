@@ -1,0 +1,39 @@
+{
+  "slug": "nanimonia",
+  "route": "/portfolio/nanimonia/",
+  "client": "Nanimonia",
+  "industry": "Independent music",
+  "sector": "media",
+  "location": "India",
+  "services": ["youtube", "social"],
+  "type": "Content & creative",
+  "featured": false,
+  "order": 4,
+  "title": "YouTube and social media growth for Nanimonia",
+  "seo": {
+    "title": "Nanimonia YouTube & Social Media Growth | LogarithmMedia",
+    "description": "How LogarithmMedia supported YouTube channel and social media growth for Nanimonia, the channel of Monia, an indie pop artist making original music from India."
+  },
+  "headline": "Channel and social media growth support for an independent artist releasing original music.",
+  "outcome": "YouTube channel and social media growth work for an indie pop artist making original music from India.",
+  "summary": [
+    "Nanimonia (@Nanimonia) is the YouTube channel of Monia, an indie pop artist making original music from India.",
+    "The channel publishes official music videos, song teasers and Shorts."
+  ],
+  "challenge": [
+    {"lead": "As an independent artist releasing original songs, Monia needed a consistent YouTube and social media presence to help new music reach more listeners."}
+  ],
+  "approach": [
+    "LogarithmMedia worked on growing the YouTube channel and the artist’s social media presence.",
+    {"list": ["YouTube channel growth around new music videos, teasers and Shorts", "Social media growth to extend the reach of new releases"]}
+  ],
+  "deliverables": [
+    "YouTube channel growth",
+    "Social media growth"
+  ],
+  "link": {"href": "https://www.youtube.com/@Nanimonia", "label": "Visit the YouTube channel", "display": "@Nanimonia on YouTube"},
+  "images": [
+    {"id": "LM-MEDIA-PRT-004-A", "caption": "The @Nanimonia YouTube channel on desktop and mobile (captured December 2026)."},
+    {"id": "LM-MEDIA-PRT-004-B", "caption": "The @Nanimonia channel page on desktop."}
+  ]
+}
