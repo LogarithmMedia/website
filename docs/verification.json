@@ -11,10 +11,10 @@
     "shared_navigation": 68,
     "no_preview_ui": 68,
     "indexable": 67,
-    "asset": 1856,
+    "asset": 2060,
     "internal_link": 3527,
-    "image_alt": 640,
-    "current_media": 640,
+    "image_alt": 708,
+    "current_media": 708,
     "cross_page_anchor": 448,
     "local_anchor": 467,
     "legacy_metadata_image": 210,
@@ -70,6 +70,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 10063,
+  "total": 10403,
   "failures": []
 }
