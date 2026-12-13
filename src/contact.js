@@ -18,7 +18,10 @@
     opener = link;
     dialog.showModal();
   });
-  dialog.querySelector('[data-contact-close]').addEventListener('click', () => dialog.close());
+  // The close button uses Invoker Commands (commandfor/command="close"). Older browsers load the polyfill on demand.
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    import('/assets/vendor/invokers-polyfill.js').then(polyfill => polyfill.apply()).catch(() => {});
+  }
   dialog.addEventListener('close', () => {
     if (opener?.isConnected) opener.focus({preventScroll: true});
     opener = null;

@@ -15,6 +15,9 @@ DESIGN = ROOT / "src/design"
 ARCHIVE = ROOT / "old-site-archive"
 OUT = ROOT / "dist"
 BASE = "https://logarithmmedia.com"
+# Prefetch same-origin pages on hover/pointerdown (Speculation Rules API). Allowed by the CSP keyword
+# 'inline-speculation-rules'; browsers without support ignore the script type.
+SPECULATION_RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>'
 ASSETS = "/assets/design/"
 CONTACT = "/contact-us/#contact-form"
 ROWS = list(csv.DictReader((ROOT / "docs/seo-url-mapping.csv").open(encoding="utf-8-sig")))
@@ -136,7 +139,7 @@ def shared_header(route):
     rewrite_links(h, "pages/homepage", route)
     brand = h.select_one(".lm-site-brand")
     brand["href"] = "/"
-    brand.svg.replace_with(parse(f'<img class="production-brand-icon" src="{ASSETS}media/assets/brand/icon-bolt.png" width="500" height="500" alt="LogarithmMedia lightning bolt" aria-hidden="true">').img)
+    brand.svg.replace_with(parse(f'<img class="production-brand-icon" src="{ASSETS}media/assets/brand/icon-bolt-96.webp" width="96" height="96" alt="LogarithmMedia lightning bolt" aria-hidden="true">').img)
     h.select_one(".lm-site-top .wrap").append(parse('<button class="production-theme-switch" type="button" role="switch" aria-checked="false" hidden data-theme-switch><span>Dark mode</span><span class="production-switch-track" aria-hidden="true"></span></button>').button)
     brand.attrs.pop("aria-label", None)
     if route != "/": brand.attrs.pop("aria-current",None)
@@ -158,7 +161,7 @@ def shared_footer(route):
     return str(f)
 def metadata(old,route,design=None):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
-    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>']
+    head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>', SPECULATION_RULES]
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
     head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/favicon-48.png">')
@@ -294,7 +297,7 @@ def form_html(form_id="contact-form"):
     return str(form)
 
 def contact_dialog():
-    return '<dialog class="production-contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title"><div class="production-dialog-head"><div><h2 id="contact-dialog-title">Let’s talk <strong>business.</strong></h2><p>Tell us what you want to achieve.</p></div><button type="button" class="lm-btn secondary icon production-dialog-close" data-contact-close aria-label="Close consultation form" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+form_html("contact-dialog-form")+'</dialog>'
+    return '<dialog class="production-contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title"><div class="production-dialog-head"><div><h2 id="contact-dialog-title">Let’s talk <strong>business.</strong></h2><p>Tell us what you want to achieve.</p></div><button type="button" class="lm-btn secondary icon production-dialog-close" data-contact-close commandfor="contact-dialog" command="close" aria-label="Close consultation form" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+form_html("contact-dialog-form")+'</dialog>'
 
 CONSULTATION_ART = {
     "/": "LM-MEDIA-HOME-003-A",
@@ -445,6 +448,8 @@ def build():
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
     shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
     shutil.copyfile(ROOT/"src/theme.js",OUT/"assets/theme.js")
+    (OUT/"assets/vendor").mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(ROOT/"src/vendor/invokers-polyfill.js",OUT/"assets/vendor/invokers-polyfill.js")
     for route,row in PAGES.items():
         old = archived(route)
         kind = row["content_type"]
