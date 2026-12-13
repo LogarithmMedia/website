@@ -97,13 +97,17 @@ def verify_pages():
             if article:
                 body=article.select_one(".pxl-item--content")
                 heading=article.select_one(".pxl-item--title")
-                expected=soup(str(heading or "")+build.clean_archive(body,route).decode_contents())
+                prefix=str(heading) if heading and normalized(heading)!=build.old_h1(old) else ""
+                expected=soup(prefix+build.clean_archive(body,route).decode_contents())
             else:
                 expected=soup(build.clean_archive(old.select_one("#pxl-main"),route).decode_contents())
             actual=s.select_one(".production-post")
             check(normalized(expected)==normalized(actual),"article_body",route)
             check([(h.name,normalized(h)) for h in expected.select("h2,h3,h4,h5,h6")]==[(h.name,normalized(h)) for h in actual.select("h2,h3,h4,h5,h6")],"article_headings",route)
-            check([(a.get("href"),normalized(a)) for a in expected.select("a[href]")]==[(a.get("href"),normalized(a)) for a in actual.select("a[href]")],"article_links",route)
+            def expected_href(a):
+                href=a.get("href","")
+                return build.CONTACT if href.startswith("https://docs.google.com/forms/") else href
+            check([(expected_href(a),normalized(a)) for a in expected.select("a[href]")]==[(a.get("href"),normalized(a)) for a in actual.select("a[href]")],"article_links",route)
             check(normalized(s.h1)==build.old_h1(old),"article_h1",route)
             category=[a for a in old.select('a[href*="/category/"]')]
             if category:

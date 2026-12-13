@@ -1,5 +1,6 @@
 """Build the archived production routes using the pinned LogarithmMedia design."""
 import csv
+from datetime import datetime
 import html
 import json
 import posixpath
@@ -8,7 +9,7 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from xml.etree import ElementTree as ET
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "src/design"
@@ -199,6 +200,10 @@ def metadata(old,route,design=None):
         resource(f'<link rel="stylesheet" href="{href}">', href)
     resource(f'<script defer src="{ASSETS}components/header.js"></script>', ASSETS+"components/header.js")
     head.append('<link rel="stylesheet" href="/assets/production.css"><script defer src="/assets/contact.js"></script>')
+    if route in PAGES and PAGES[route]["content_type"] in BLOG_CONTENT_TYPES:
+        head.append(f'<link rel="stylesheet" href="{ASSETS}pages/blog/blog.css">')
+        if PAGES[route]["content_type"] == "blog_post":
+            head.append(f'<script defer src="{ASSETS}pages/blog/blog.js"></script>')
     return "\n".join(head)
 def document(route,old,main,design=None,classes="lm-template production-page"):
     if PAGES[route]["content_type"] in ("home", "service_detail", "service_landing_page"):
@@ -251,27 +256,404 @@ def old_body(old,route):
     return clean_archive(main,route).decode_contents()
 def wrap_content(title, body, route, art=None, extra=""):
     return f'<main id="main" class="production-main" tabindex="-1"><section class="production-hero wrap"><p class="mono accent"><a href="/">Home</a> / {escape(title)}</p><h1>{escape(title)}</h1>{extra}</section><div class="wrap production-layout">{art_html(art) if art else ""}<div class="production-prose">{body}</div></div></main>'
-def blog(old,route):
+BLOG_CONTENT_TYPES = {"blog_post", "author_archive", "author_archive_paged", "category_archive", "category_archive_paged"}
+BLOG_ARCHIVE_TYPES = {"author_archive", "author_archive_paged", "category_archive", "category_archive_paged"}
+BLOG_CATEGORY_META = {
+    "/category/digital-marketing/": ("Digital Marketing", "Strategy, lead generation, and channel guidance for growing businesses."),
+    "/category/seo/": ("SEO", "Organic search fundamentals, local visibility, and long-term ranking strategy."),
+    "/category/website-design/": ("Website Design", "Conversion-focused design, clear structure, and fast user experience."),
+    "/category/uncategorized/": ("Growth Guides", "In-depth playbooks covering SEO, paid advertising, organic traffic, and high-converting websites."),
+}
+BLOG_ART = {
+    "/how-an-seo-agency-unlocks-business-growth-in-2026/": "LM-MEDIA-SEO-001-B",
+    "/digital-marketing-predictions-for-businesses-in-2026-what-to-prepare-for/": "LM-MEDIA-EDT-005-A",
+    "/beginners-guide-to-growing-organic-traffic-with-seo-in-2026/": "LM-MEDIA-SEO-003-B",
+    "/12-effective-ways-to-drive-more-organic-traffic-to-your-website/": "LM-MEDIA-EDT-003-A",
+    "/how-to-increase-organic-traffic-to-your-website-in-2026-proven-strategies/": "LM-MEDIA-SEO-002-B",
+    "/zero-click-searches-challenges-and-new-seo-opportunities/": "LM-MEDIA-SEO-003-A",
+    "/zero-click-seo-strategy-how-to-win-search-visibility-even-without-clicks/": "LM-MEDIA-SEO-001-A",
+    "/what-is-zero-click-seo-and-why-it-matters-for-your-business-in-2026/": "LM-MEDIA-SEO-002-A",
+    "/complete-guide-to-types-of-online-ads-for-businesses-in-2026/": "LM-MEDIA-PPC-001-B",
+    "/how-to-choose-the-best-type-of-online-ad-for-your-business-goals/": "LM-MEDIA-PPC-002-B",
+    "/how-to-launch-a-successful-ppc-campaign-for-your-business-in-2026/": "LM-MEDIA-PPC-003-B",
+    "/top-ppc-trends-businesses-should-know-in-2026/": "LM-MEDIA-HOME-014-A",
+    "/ppc-mistakes-to-avoid-and-best-practices-for-high-roi/": "LM-MEDIA-PPC-004-B",
+    "/online-ads-trends-every-business-should-watch-in-2026/": "LM-MEDIA-PPC-001-A",
+    "/10-key-features-every-professional-business-website-must-have/": "LM-MEDIA-HOME-013-A",
+    "/the-future-of-digital-marketing-in-2026-what-businesses-should-expect/": "LM-MEDIA-EDT-002-A",
+    "/10-reasons-why-your-business-needs-an-seo-agency-in-2026/": "LM-MEDIA-HOME-010-A",
+    "/seo-agency-vs-in-house-seo-which-is-better-for-your-business/": "LM-MEDIA-HOME-012-A",
+    "/why-every-business-needs-a-professionally-built-website-in-2026/": "LM-MEDIA-WEB-HL-001-A",
+    "/how-a-professionally-designed-website-improves-your-digital-marketing-results/": "LM-MEDIA-WEB-HL-002-A",
+    "/how-digital-marketing-strategies-are-changing-in-2026/": "LM-MEDIA-EDT-001-A",
+    "/why-a-professional-website-is-important-for-business-growth/": "LM-MEDIA-HOME-002-A",
+    "/local-seo-how-small-businesses-can-rank-on-google-maps/": "LM-MEDIA-HOME-006-A",
+    "/common-digital-marketing-mistakes-small-businesses-make/": "LM-MEDIA-HOME-008-A",
+    "/what-is-seo-and-how-it-helps-businesses-grow-organically/": "LM-MEDIA-HOME-011-A",
+    "/website-design-mistakes-that-reduce-conversions/": "LM-MEDIA-WEB-HL-011-A",
+    "/seo-vs-google-ads-which-one-is-better-for-your-business/": "LM-MEDIA-EDT-004-A",
+    "/how-digital-marketing-generates-quality-leads-for-businesses/": "LM-MEDIA-HOME-004-A",
+    "/why-every-small-business-needs-digital-marketing-in-2026/": "LM-MEDIA-EDT-006-A",
+}
+BLOG_STOP_WORDS = {"a", "an", "and", "are", "best", "business", "businesses", "every", "for", "guide", "how", "in", "is", "it", "need", "needs", "of", "on", "one", "should", "that", "the", "to", "what", "which", "why", "with", "your", "2026"}
+_BLOG_INDEX = None
+
+def blog_artwork(route):
+    asset_id = BLOG_ART.get(route)
+    if asset_id:
+        asset = next((a for a in CANDIDATES if a["id"] == asset_id), None)
+        if asset:
+            return asset
+    return artwork(route)
+
+def blog_category_label(cat_path, fallback=""):
+    if cat_path in BLOG_CATEGORY_META:
+        return BLOG_CATEGORY_META[cat_path][0]
+    return fallback or "Insights"
+
+def format_blog_date(iso_str, short=False):
+    if not iso_str:
+        return ("", "")
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        label = f"{dt.strftime('%b' if short else '%B')} {dt.day}, {dt.year}"
+        return (dt.strftime("%Y-%m-%d"), label)
+    except ValueError:
+        return (iso_str[:10], iso_str[:10])
+
+def slugify_heading(label, used):
+    slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "section"
+    base = f"sec-{slug[:60].rstrip('-')}"
+    candidate = base
+    n = 2
+    while candidate in used:
+        candidate = f"{base}-{n}"
+        n += 1
+    used.add(candidate)
+    return candidate
+
+def clean_blog_body(body_node, route):
+    cleaned = clean_archive(body_node, route)
+    for node in list(cleaned.find_all(string=lambda s: isinstance(s, Comment))):
+        node.extract()
+    for p in list(cleaned.select("p")):
+        if not text(p):
+            p.decompose()
+    for container in cleaned.select("li, p"):
+        while container.contents and getattr(container.contents[-1], "name", None) == "br":
+            container.contents[-1].decompose()
+        while container.contents and getattr(container.contents[0], "name", None) == "br":
+            container.contents[0].decompose()
+    for el in cleaned.find_all(True):
+        el.attrs.pop("class", None)
+    for a in cleaned.select("a[href]"):
+        if a["href"].startswith("https://docs.google.com/forms/"):
+            a["href"] = CONTACT
+            a.attrs.pop("target", None)
+            a.attrs.pop("rel", None)
+    used_ids = set()
+    toc = []
+    for h2 in cleaned.select("h2"):
+        label = text(h2)
+        if not label:
+            continue
+        hid = slugify_heading(label, used_ids)
+        h2["id"] = hid
+        toc.append((hid, label))
+    return cleaned.decode_contents(), toc
+
+def extract_post_excerpt(old, body_soup):
+    for p in body_soup.select("p"):
+        t = text(p)
+        if len(t) < 40:
+            continue
+        if len(p.contents) == 1 and getattr(p.contents[0], "name", None) == "strong":
+            continue
+        return t
+    meta = old.select_one('meta[name="description"]')
+    return meta["content"].strip() if meta and meta.get("content") else ""
+
+def blog_post_summary(route):
+    old = archived(route)
+    title = old_h1(old) or text(old.title)
+    pub = old.select_one('meta[property="article:published_time"]')
+    pub_iso = pub["content"] if pub and pub.get("content") else ""
+    date_iso, date_long = format_blog_date(pub_iso, short=False)
+    _, date_short = format_blog_date(pub_iso, short=True)
+    bc = old.select_one(".pxl-breadcrumb")
+    cats = []
+    if bc:
+        cats = [(remap(a["href"], None, route), text(a)) for a in bc.select("a[href]") if "/category/" in a["href"]]
+    if not cats:
+        cats = [(remap(a["href"], None, route), text(a)) for a in old.select('a[href*="/category/"]')]
+    cat_path, raw_cat = cats[0] if cats else ("/category/uncategorized/", "Growth Guides")
+    cat_name = blog_category_label(cat_path, raw_cat)
+    article = old.select_one("article.pxl-item-single-post")
+    body = article.select_one(".pxl-item--content") if article else old.select_one("#pxl-main")
+    cleaned_body = clean_archive(body, route) if body else parse("")
+    words = len(text(cleaned_body).split())
+    read_min = max(1, round(words / 200))
+    excerpt = extract_post_excerpt(old, cleaned_body)
+    tokens = {w for w in re.findall(r"[a-z0-9]+", (route + " " + title).lower()) if len(w) > 2 and w not in BLOG_STOP_WORDS}
+    return {
+        "route": route,
+        "title": title,
+        "pub_iso": pub_iso,
+        "date_iso": date_iso,
+        "date_long": date_long,
+        "date_short": date_short,
+        "cat_path": cat_path,
+        "cat_name": cat_name,
+        "read_min": read_min,
+        "excerpt": excerpt,
+        "asset": blog_artwork(route),
+        "tokens": tokens,
+    }
+
+def blog_index():
+    global _BLOG_INDEX
+    if _BLOG_INDEX is None:
+        _BLOG_INDEX = {r: blog_post_summary(r) for r, row in PAGES.items() if row["content_type"] == "blog_post"}
+    return _BLOG_INDEX
+
+def blog_card_html(post, eager=False, heading_tag="h2"):
+    asset = post["asset"]
+    media_cls = "is-illustration" if asset.get("alpha") else "is-photo"
+    load_attr = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    date_html = f'<time datetime="{escape(post["date_iso"])}">{escape(post["date_short"])}</time>' if post["date_short"] else ""
+    return (
+        f'<article class="blog-card">'
+        f'<div class="blog-card-media {media_cls}">'
+        f'<img src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" {load_attr} decoding="async">'
+        f'</div>'
+        f'<div class="blog-card-body">'
+        f'<div class="blog-card-top"><span class="blog-pill">{escape(post["cat_name"])}</span><span class="blog-card-read">{post["read_min"]} min read</span></div>'
+        f'<{heading_tag} class="blog-card-title"><a class="blog-card-link" href="{escape(post["route"])}">{escape(post["title"])}</a></{heading_tag}>'
+        f'<p class="blog-card-excerpt">{escape(post["excerpt"])}</p>'
+        f'<div class="blog-card-foot">{date_html}<span class="blog-card-cta" aria-hidden="true">Read article &rarr;</span></div>'
+        f'</div>'
+        f'</article>'
+    )
+
+def blog_related_posts(route, count=3):
+    idx = blog_index()
+    current = idx[route]
+    scored = []
+    for other_route, post in idx.items():
+        if other_route == route:
+            continue
+        same_cat = 1 if post["cat_path"] == current["cat_path"] else 0
+        overlap = len(post["tokens"] & current["tokens"])
+        scored.append((same_cat, overlap, post["pub_iso"], other_route, post))
+    scored.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+    return [item[4] for item in scored[:count]]
+
+def blog_cta_html(heading="Ready to put this strategy into practice?", body="Talk to our team about SEO, paid search, or a faster website built to convert.", container_cls="blog-post-container"):
+    wrap_cls = f"wrap {container_cls} blog-cta-wrap" if container_cls else "wrap blog-cta-wrap"
+    return (
+        f'<section class="{wrap_cls}" aria-labelledby="blog-cta-title">'
+        f'<div class="blog-cta">'
+        f'<div class="blog-cta-copy">'
+        f'<p class="mono">Work with LogarithmMedia</p>'
+        f'<h2 id="blog-cta-title">{escape(heading)}</h2>'
+        f'<p>{escape(body)}</p>'
+        f'</div>'
+        f'<div class="blog-cta-actions">'
+        f'<a class="lm-btn primary" href="{CONTACT}">Request a free consultation &rarr;</a>'
+        f'<a class="lm-btn secondary" href="/services-2/">Explore our services</a>'
+        f'</div>'
+        f'</div>'
+        f'</section>'
+    )
+
+def blog_filter_bar(active_path):
+    idx = blog_index()
+    total = len(idx)
+    counts = {}
+    for post in idx.values():
+        counts[post["cat_path"]] = counts.get(post["cat_path"], 0) + 1
+    items = [("/author/admin/", "All insights", total)]
+    for cat_path, (cat_name, _) in BLOG_CATEGORY_META.items():
+        if cat_path in PAGES and counts.get(cat_path, 0):
+            items.append((cat_path, cat_name, counts[cat_path]))
+    pills = []
+    for href, label, count in items:
+        current = ' aria-current="page"' if href == active_path else ""
+        pills.append(f'<li><a class="blog-filter-link" href="{escape(href)}"{current}><span>{escape(label)}</span><span class="blog-filter-count">{count}</span></a></li>')
+    return f'<nav class="blog-filter-nav" aria-label="Filter insights by topic"><ul class="blog-filter-list">{"".join(pills)}</ul></nav>'
+
+def blog_archive(old, route):
+    idx = blog_index()
+    kind = PAGES[route]["content_type"]
+    is_author = kind in ("author_archive", "author_archive_paged")
+    page_match = re.search(r"/page/(\d+)/$", route)
+    page_num = int(page_match.group(1)) if page_match else 1
+    base_route = re.sub(r"page/\d+/$", "", route)
+    pages_list = [base_route]
+    n = 2
+    while f"{base_route}page/{n}/" in PAGES:
+        pages_list.append(f"{base_route}page/{n}/")
+        n += 1
+    total_pages = len(pages_list)
+
+    main = old.select_one("#pxl-content-main") or old.select_one("#pxl-main")
+    post_routes = []
+    if main:
+        for art in main.select("article"):
+            link = art.select_one("h2 a[href], h3 a[href], .pxl-item--title a[href], a[href]")
+            if not link:
+                continue
+            target = remap(link["href"], None, route)
+            if target in idx and target not in post_routes:
+                post_routes.append(target)
+
+    if is_author:
+        heading = "Insights"
+        intro = "Practical guides on SEO, paid search, website design, and digital growth — written by the LogarithmMedia team."
+        crumbs = [('Home', '/'), ('Insights', '/author/admin/' if page_num > 1 else None)]
+        if page_num > 1:
+            crumbs.append((f'Page {page_num}', None))
+        active_filter = "/author/admin/"
+        total_in_scope = len(idx)
+    else:
+        heading, intro = BLOG_CATEGORY_META.get(base_route, (old_h1(old) or "Insights", "Articles and guides from the LogarithmMedia team."))
+        crumbs = [('Home', '/'), ('Insights', '/author/admin/'), (heading, base_route if page_num > 1 else None)]
+        if page_num > 1:
+            crumbs.append((f'Page {page_num}', None))
+        active_filter = base_route
+        total_in_scope = sum(1 for p in idx.values() if p["cat_path"] == base_route)
+
+    crumb_items = []
+    for label, href in crumbs:
+        if href:
+            crumb_items.append(f'<li><a href="{escape(href)}">{escape(label)}</a></li>')
+        else:
+            crumb_items.append(f'<li aria-current="page">{escape(label)}</li>')
+    breadcrumb_html = f'<nav class="blog-breadcrumb" aria-label="Breadcrumb"><ol>{"".join(crumb_items)}</ol></nav>'
+
+    page_badge = f'<span class="blog-pill">Page {page_num} of {total_pages}</span>' if total_pages > 1 and page_num > 1 else ""
+    eyebrow_label = "LogarithmMedia Insights" if is_author else f"Topic · {heading}"
+    cards_html = "".join(blog_card_html(idx[r], eager=(i < 3)) for i, r in enumerate(post_routes))
+
+    pagination_html = ""
+    if total_pages > 1:
+        nav_items = []
+        if page_num > 1:
+            nav_items.append(f'<li><a class="blog-page-link" href="{escape(pages_list[page_num - 2])}" rel="prev">&larr; Previous</a></li>')
+        for i, target in enumerate(pages_list, start=1):
+            cur = ' aria-current="page"' if i == page_num else ""
+            nav_items.append(f'<li><a class="blog-page-link" href="{escape(target)}"{cur}>{i}</a></li>')
+        if page_num < total_pages:
+            nav_items.append(f'<li><a class="blog-page-link" href="{escape(pages_list[page_num])}" rel="next">Next &rarr;</a></li>')
+        pagination_html = f'<nav class="blog-pagination" aria-label="Pagination"><ul class="blog-pagination-list">{"".join(nav_items)}</ul></nav>'
+
+    showing_text = f"Showing {len(post_routes)} of {total_in_scope} articles" if total_pages > 1 else f"{len(post_routes)} articles"
+    page_status = f"Page {page_num} of {total_pages}" if total_pages > 1 else "All articles shown"
+
+    return (
+        f'<main id="main" class="production-main blog-main" tabindex="-1">'
+        f'<section class="blog-archive-hero">'
+        f'<div class="wrap">'
+        f'{breadcrumb_html}'
+        f'<div class="blog-archive-head">'
+        f'<div class="blog-archive-eyebrow"><span class="mono accent">{escape(eyebrow_label)}</span>{page_badge}</div>'
+        f'<h1>{escape(heading)}</h1>'
+        f'<p class="blog-archive-lead">{escape(intro)}</p>'
+        f'</div>'
+        f'{blog_filter_bar(active_filter)}'
+        f'</div>'
+        f'</section>'
+        f'<section class="wrap blog-archive-section" aria-label="Articles">'
+        f'<div class="blog-archive-meta-bar"><span>{escape(showing_text)}</span><span>{escape(page_status)}</span></div>'
+        f'<div class="blog-grid">{cards_html}</div>'
+        f'{pagination_html}'
+        f'</section>'
+        f'{blog_cta_html("Looking to grow search traffic, leads, or conversions?", "Start with a free growth consultation tailored to your website and marketing goals.", container_cls="")}'
+        f'</main>'
+    )
+
+def blog(old, route):
+    post = blog_index()[route]
     article = old.select_one("article.pxl-item-single-post")
     title = old_h1(old)
     if article:
-        meta = article.select_one(".pxl-item--meta")
-        heading = article.select_one(".pxl-item--title")
         body = article.select_one(".pxl-item--content")
-        if body is None: raise ValueError(f"No article content: {route}")
-        body_html = str(heading or "")+clean_archive(body,route).decode_contents()
-        meta_html = str(clean_archive(meta,route)) if meta else ""
+        if body is None:
+            raise ValueError(f"No article content: {route}")
+        body_html, toc_items = clean_blog_body(body, route)
     else:
         main = old.select_one("#pxl-main")
-        if not main: raise ValueError(route)
-        body_html = clean_archive(main,route).decode_contents()
-        pub = old.select_one('meta[property="article:published_time"]')
-        meta_html = f'<p class="production-meta"><time datetime="{escape(pub["content"])}">{escape(pub["content"][:10])}</time> · <a href="/author/admin/">admin</a></p>' if pub else ""
-    breadcrumb = old.select_one(".pxl-breadcrumb")
-    if breadcrumb:
-        categories = [a for a in breadcrumb.select("a[href]") if "/category/" in a["href"]]
-        meta_html += "".join(f'<p><a href="{escape(remap(a["href"],None,route))}">{escape(text(a))}</a></p>' for a in categories)
-    return wrap_content(title, '<article class="production-post">'+body_html+'</article><p class="production-meta"><a href="/author/admin/">More articles</a></p>',route,artwork(route),meta_html)
+        if not main:
+            raise ValueError(route)
+        body_html, toc_items = clean_blog_body(main, route)
+
+    breadcrumb_html = (
+        f'<nav class="blog-breadcrumb" aria-label="Breadcrumb"><ol>'
+        f'<li><a href="/">Home</a></li>'
+        f'<li><a href="/author/admin/">Insights</a></li>'
+        f'<li><a href="{escape(post["cat_path"])}">{escape(post["cat_name"])}</a></li>'
+        f'</ol></nav>'
+    )
+
+    meta_parts = [f'<a class="blog-pill" href="{escape(post["cat_path"])}">{escape(post["cat_name"])}</a>']
+    if post["date_long"]:
+        meta_parts.append(f'<span class="blog-meta-item"><time datetime="{escape(post["date_iso"])}">{escape(post["date_long"])}</time></span>')
+    meta_parts.append(f'<span class="blog-meta-sep" aria-hidden="true">&middot;</span><span class="blog-meta-item">{post["read_min"]} min read</span>')
+    meta_html = f'<div class="blog-post-meta">{"".join(meta_parts)}</div>'
+
+    asset = post["asset"]
+    cover_cls = "is-illustration" if asset.get("alpha") else "is-photo"
+    cover_html = (
+        f'<figure class="blog-post-cover {cover_cls}">'
+        f'<img src="{media_url(asset)}" alt="{escape(asset["alt"])}" width="{asset["width"]}" height="{asset["height"]}" loading="eager" fetchpriority="high" decoding="async">'
+        f'</figure>'
+    )
+
+    toc_html = ""
+    layout_cls = "blog-post-layout no-toc"
+    if len(toc_items) >= 2:
+        layout_cls = "blog-post-layout"
+        toc_links = "".join(f'<li><a href="#{escape(hid)}">{escape(label)}</a></li>' for hid, label in toc_items)
+        toc_html = (
+            f'<aside class="blog-toc" data-blog-toc aria-label="Table of contents">'
+            f'<details class="blog-toc-details" open>'
+            f'<summary>On this page</summary>'
+            f'<nav aria-label="Article sections"><ol class="blog-toc-list">{toc_links}</ol></nav>'
+            f'</details>'
+            f'</aside>'
+        )
+
+    related_cards = "".join(blog_card_html(p, eager=False, heading_tag="h3") for p in blog_related_posts(route, 3))
+    related_html = (
+        f'<section class="wrap blog-post-container blog-related" aria-labelledby="blog-related-title">'
+        f'<div class="blog-related-head">'
+        f'<div><p class="mono accent">Continue exploring</p><h2 id="blog-related-title">Keep reading</h2></div>'
+        f'<a class="blog-related-all" href="/author/admin/">View all articles &rarr;</a>'
+        f'</div>'
+        f'<div class="blog-grid">{related_cards}</div>'
+        f'</section>'
+    )
+
+    return (
+        f'<main id="main" class="production-main blog-main" tabindex="-1">'
+        f'<section class="blog-post-hero">'
+        f'<div class="wrap blog-post-container">'
+        f'<div class="blog-post-header">'
+        f'{breadcrumb_html}'
+        f'<h1>{escape(title)}</h1>'
+        f'{meta_html}'
+        f'</div>'
+        f'{cover_html}'
+        f'</div>'
+        f'</section>'
+        f'<div class="wrap blog-post-container {layout_cls}">'
+        f'<article class="production-post blog-prose">{body_html}</article>'
+        f'{toc_html}'
+        f'</div>'
+        f'{related_html}'
+        f'{blog_cta_html()}'
+        f'</main>'
+    )
 def form_html(form_id="contact-form"):
     # Adapt the approved Human Led homepage consultation form to native production submission.
     form = design_page("landingpages/homepage-variant-hl").select_one("form.lm-audit-form")
@@ -456,6 +838,8 @@ def build():
         source = row["source_page"].split(":")[-1].split(" + ")[0]
         if kind == "blog_post":
             page = document(route,old,blog(old,route))
+        elif kind in BLOG_ARCHIVE_TYPES:
+            page = document(route,old,blog_archive(old,route))
         elif route in ("/contact-us/","/google-form-contact/"):
             page = document(route,old,contact(old,route))
         elif route == "/sitemap.html":
