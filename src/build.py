@@ -749,6 +749,12 @@ def contact(old,route):
 def landing(old,route,source):
     d = design_page(source)
     rewrite_assets(d,source)
+    # Any landing hero built with the shared slider markup gets its component, even if the design head omits it.
+    if d.select_one("[data-hero-slider]") and d.head:
+        linked = {n.get("href") or n.get("src") for n in d.head.select("link[href],script[src]")}
+        for tag in (f'<link rel="stylesheet" href="{ASSETS}components/hero-slider.css">', f'<script defer src="{ASSETS}components/hero-slider.js"></script>'):
+            node = parse(tag).find(True)
+            if (node.get("href") or node.get("src")) not in linked: d.head.append(node)
     main = d.main
     if not main: raise ValueError(source)
     for existing in main.select(".hl-contact"):
