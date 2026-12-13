@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from xml.etree import ElementTree as ET
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "src/design"
@@ -362,18 +362,6 @@ def landing(old,route,source):
     for node in main.select("[data-audit-status],.lm-audit-status"): node.decompose()
     for node in main.select("noscript"): node.decompose()
     rewrite_links(main,source,route)
-    # Preserve important archived internal links that the selected design omits.
-    oldmain = old.select_one("#pxl-content-main") or old.select_one("#pxl-main")
-    current = {a.get("href") for a in main.select("a[href]")}
-    links = {}
-    if oldmain:
-        for a in oldmain.select("a[href]"):
-            href = remap(a["href"],None,route)
-            if urlsplit(href).path in PAGES and href not in current and text(a) and not href.startswith("#"):
-                links[(href,text(a))] = True
-    if links:
-        extra = '<section class="wrap production-related"><h2>Related pages</h2><ul>'+''.join(f'<li><a href="{escape(href)}">{escape(label)}</a></li>' for href,label in links)+'</ul></section>'
-        main.append(parse(extra))
     # JSON visual selection scripts can live after main in the source.
     for node in d.body.select("script[type='application/json']"):
         if not node.find_parent("main"): main.append(node.extract())
@@ -386,6 +374,43 @@ def landing(old,route,source):
     h = text(main.h1)
     if old_h1(old) and h != old_h1(old): REPORT.append(("approved_design_heading",route,old_h1(old)+" -> "+h))
     return document(route,old,str(main),d," ".join(d.body.get("class",[]))+" production-page")
+# Release cleanup for the two archive-rendered service landing pages: remove unverifiable outcome
+# promises, align cancellation wording with /refund-cancellation-policy/ and drop hollow widgets.
+ARCHIVE_LANDING_TEXT = {
+    "10X ROI Marketing Plans Built Just for You": "Marketing Plans Built Just for You",
+    "Real leads, real growth, guaranteed strategies": "Lead-focused, transparent growth strategies",
+    "Faster websites = better UX and SEO. We fine-tune performance to ensure your site loads in under 3 seconds - and Google rewards you with better visibility.": "Faster websites support a better user experience and SEO. We fine-tune performance so pages load quickly on every device.",
+    "1 Year Hosting + Domain Inluded": "1 Year Hosting + Domain included",
+}
+def archive_landing(body, route):
+    soup = parse(body)
+    for comment in soup.find_all(string=lambda node: isinstance(node, Comment)):
+        comment.extract()
+    for node in soup.find_all(string=True):
+        value = node.strip()
+        if value in ARCHIVE_LANDING_TEXT:
+            node.replace_with(ARCHIVE_LANDING_TEXT[value])
+        elif value == "Cancel Anytime" and node.find_parent("li"):
+            node.find_parent("li").decompose()
+        elif value.startswith("No. Our services are flexible and billed monthly."):
+            answer = node.parent
+            answer.clear()
+            answer.append(parse('No. Our services are billed monthly with no long-term contract. You can upgrade or pause your plan, and cancellations need written notice at least 15 days in advance, as set out in our <a href="/refund-cancellation-policy/">Refund &amp; Cancellation Policy</a>.'))
+    for widget in soup.select(".calendly-inline-widget"):
+        widget.replace_with(parse(f'<p class="production-archive-cta"><a class="lm-btn primary" href="{CONTACT}">Book a free consultation <span aria-hidden="true">→</span></a></p>').p)
+    for price in soup.select(".pxl-price"):
+        if not text(price): price.decompose()
+    for link in soup.select('a[href^="tel:"]'):
+        number = link["href"][4:]
+        if re.fullmatch(r"\d{10}", number): link["href"] = "tel:+91" + number
+    for link in soup.select('a[target="_blank"]'):
+        rel = set(link.get("rel", [])) | {"noopener"}
+        link["rel"] = sorted(rel)
+    for node in soup.select("h1,h2,h3,h4,h5,h6,p,li"):
+        if not text(node) and not node.select("img,svg,iframe,input,a,button"): node.decompose()
+    for section in soup.select("section"):
+        if not text(section) and not section.select("img,svg,iframe,a,button,form"): section.decompose()
+    return str(soup)
 def destination(route):
     return OUT / (route.strip("/") if route.endswith(".html") else route.strip("/") + "/index.html" if route != "/" else "index.html")
 def legacy_media():
@@ -469,6 +494,7 @@ def build():
         else:
             title = old_h1(old) or ("Digital Marketing" if route=="/digital-marketing/" else "Web Development")
             body = old_body(old,route)
+            if route in ("/digital-marketing/","/web-development-landing-uae/"): body = archive_landing(body,route)
             page = document(route,old,wrap_content(title,body,route,artwork(route) if kind in ("case_study","service_landing_page") else None))
         path = destination(route)
         path.parent.mkdir(parents=True,exist_ok=True)
