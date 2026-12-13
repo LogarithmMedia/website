@@ -27,9 +27,33 @@ SERVICES = ("Web development","E-commerce","Google Ads","SEO","Social media","Co
 EMAIL = re.compile(r"^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$")
 ALLOWED_ORIGINS = {"https://logarithmmedia.com", "https://www.logarithmmedia.com"}
 ALLOWED_ORIGINS.update(x.strip() for x in os.getenv("SITE_ALLOWED_ORIGINS","").split(",") if x.strip())
+# Sent on every response. The site runs only same-origin scripts (plus inline speculation rules) and
+# Google Fonts; inline style attributes are still used by generated pages, so style-src keeps 'unsafe-inline'.
+CSP = "; ".join((
+    "default-src 'self'",
+    "script-src 'self' 'inline-speculation-rules'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "upgrade-insecure-requests",
+))
+SECURITY_HEADERS = (
+    ("Content-Security-Policy", CSP),
+    ("Strict-Transport-Security", "max-age=31536000"),
+    ("X-Content-Type-Options", "nosniff"),
+    ("Referrer-Policy", "strict-origin-when-cross-origin"),
+    ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"),
+    ("Cross-Origin-Opener-Policy", "same-origin"),
+    ("X-Frame-Options", "DENY"),
+)
 def response(start, status, body=b"", content_type="text/html; charset=utf-8", headers=()):
     if isinstance(body,str): body = body.encode("utf-8")
-    start(status,[("Content-Type",content_type),("Content-Length",str(len(body))),("X-Content-Type-Options","nosniff"),("Referrer-Policy","strict-origin-when-cross-origin"),*headers])
+    start(status,[("Content-Type",content_type),("Content-Length",str(len(body))),*SECURITY_HEADERS,*headers])
     return [body]
 def notice(start,status,title,message):
     body=f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{html.escape(title)}</title><link rel="stylesheet" href="/assets/design/tokens/tokens.css"><link rel="stylesheet" href="/assets/design/lab/shell.css"><link rel="stylesheet" href="/assets/design/lab/specimen.css"><main class="wrap section"><h1>{html.escape(title)}</h1><p>{html.escape(message)}</p><p><a href="/contact-us/#contact-form">Return to the contact form</a></p></main></html>'
@@ -130,7 +154,7 @@ def application(environ,start):
             if content_type.startswith("text/"): content_type+="; charset=utf-8"
             payload=target.read_bytes()
             if method=="HEAD":
-                start("200 OK",[("Content-Type",content_type),("Content-Length",str(len(payload)))])
+                start("200 OK",[("Content-Type",content_type),("Content-Length",str(len(payload))),*SECURITY_HEADERS])
                 return [b""]
             return response(start,"200 OK",payload,content_type)
     return response(start,"404 Not Found","<!doctype html><title>Page not found</title><h1>Page not found</h1><p><a href='/'>Return home</a></p>")
