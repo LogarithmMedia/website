@@ -769,6 +769,12 @@ def landing(old,route,source):
     for node in main.select("[data-audit-status],.lm-audit-status"): node.decompose()
     for node in main.select("noscript"): node.decompose()
     rewrite_links(main,source,route)
+    # A design can ask for the featured portfolio cards (e.g. the About page) so they always match the project data.
+    for slot in main.select("[data-portfolio-featured]"):
+        del slot["data-portfolio-featured"]
+        slot.clear()
+        for project in (p for p in PORTFOLIO if p.get("featured")):
+            slot.append(parse(portfolio_card(project)))
     # JSON visual selection scripts can live after main in the source.
     for node in d.body.select("script[type='application/json']"):
         if not node.find_parent("main"): main.append(node.extract())
