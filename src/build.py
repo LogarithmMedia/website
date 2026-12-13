@@ -153,7 +153,7 @@ def shared_footer():
     rewrite_assets(footer, source)
     footer.select_one("[data-copyright-year]").string = str(date.today().year)
     return str(footer)
-def metadata(old,route,design=None):
+def metadata(old,route,design=None, *, has_faq=False):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
     head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>', SPECULATION_RULES]
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
@@ -194,6 +194,9 @@ def metadata(old,route,design=None):
     resource(f'<script defer src="{ASSETS}components/header.js"></script>', ASSETS+"components/header.js")
     resource(f'<link rel="stylesheet" href="{ASSETS}components/contact-fab.css"><script defer src="{ASSETS}components/contact-fab.js"></script>', ASSETS+"components/contact-fab.js")
     head.append('<link rel="stylesheet" href="/assets/production.css"><script defer src="/assets/contact.js"></script>')
+    if has_faq:
+        href = ASSETS + "components/faq.css"
+        resource(f'<link rel="stylesheet" href="{href}">', href)
     if route in PORTFOLIO_ROUTES:
         head.append(f'<link rel="stylesheet" href="{ASSETS}components/portfolio.css"><script defer src="{ASSETS}components/portfolio.js"></script>')
     if route in PAGES and PAGES[route]["content_type"] in BLOG_CONTENT_TYPES:
@@ -782,6 +785,9 @@ def landing(old,route,source):
     for node in main.select("fieldset[disabled]"): node.decompose()
     for node in main.select("[data-audit-status],.lm-audit-status"): node.decompose()
     for node in main.select("noscript"): node.decompose()
+    for link in main.select(".lm-faq-action > a"):
+        button = _dialog_button(link.decode_contents(), cls=" ".join(link["class"]))
+        link.replace_with(parse(button).button)
     rewrite_links(main,source,route)
     # A design can ask for the featured portfolio cards (e.g. the About page) so they always match the project data.
     for slot in main.select("[data-portfolio-featured]"):
@@ -1607,10 +1613,10 @@ PRICING_SEO = {
 }
 
 
-def render_custom_doc(route, old, main, classes="lm-template production-page"):
+def render_custom_doc(route, old, main, classes="lm-template production-page", *, has_faq=False):
     return (
         '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'
-        + metadata(old, route)
+        + metadata(old, route, has_faq=has_faq)
         + '</head><body class="' + escape(classes) + '">'
         + '<a class="skip" href="#main">Skip to content</a>'
         + shared_header(route) + main + shared_footer() + contact_fab() + contact_dialog()
@@ -1653,6 +1659,27 @@ def _dialog_button(label, cls="lm-btn primary", package="", services=""):
     if services:
         attrs.append(f'data-contact-services="{escape(services)}"')
     return f'<button {" ".join(attrs)}>{label}</button>'
+
+
+def _faq_section(heading_id, eyebrow, heading_html, subtitle, items, cta, *, initially_open):
+    rows = "".join(
+        f'<details{" open" if index == initially_open else ""}>'
+        f'<summary>{escape(question)}<span class="lm-faq-icon" aria-hidden="true"></span></summary>'
+        f'<p>{answer_html}</p></details>'
+        for index, (question, answer_html) in enumerate(items)
+    )
+    action = f'<div class="lm-faq-action">{cta}</div>'
+    return (
+        f'<section class="section lm-faq" id="faq" aria-labelledby="{heading_id}">'
+        '<div class="wrap lm-faq-layout">'
+        '<div class="lm-faq-intro">'
+        f'<p class="mono accent">{escape(eyebrow)}</p>'
+        f'<h2 id="{heading_id}">{heading_html}</h2>'
+        f'<p>{escape(subtitle)}</p>'
+        f'{action}</div>'
+        f'<div class="lm-faq-list">{rows}</div>'
+        f'{action}</div></section>'
+    )
 
 
 def pricing_page(old, route):
@@ -1796,14 +1823,6 @@ def pricing_page(old, route):
             False,
         ),
     ]
-    faq_items = []
-    for idx, (q, a, is_html) in enumerate(faqs):
-        open_attr = " open" if idx == 1 else ""
-        answer_html = a if is_html else escape(a)
-        faq_items.append(
-            f'<details{open_attr}><summary>{escape(q)}</summary><p>{answer_html}</p></details>'
-        )
-
     hero_cta = _dialog_button(
         'Talk to our experts <span aria-hidden="true">&rarr;</span>',
         cls="lm-btn primary large",
@@ -1866,18 +1885,12 @@ def pricing_page(old, route):
         f'<ul class="production-platforms-grid" role="list">{platforms_html}</ul>'
         '</div>'
         '</section>'
-        '<section class="section production-faq-section" id="faq" aria-labelledby="faq-heading">'
-        '<div class="wrap production-faq-layout">'
-        '<div class="production-faq-intro">'
-        '<p class="mono accent">GOT QUESTIONS?</p>'
-        '<h2 id="faq-heading">Answers before <strong>you start.</strong></h2>'
-        '<p>Clear monthly billing, regular reporting, and custom options for growing businesses.</p>'
-        f'{faq_cta}'
-        '</div>'
-        f'<div class="production-faq-list">{"".join(faq_items)}</div>'
-        '</div>'
-        '</section>'
-        '<section class="section production-final-cta-section" id="contact" aria-labelledby="final-cta-heading">'
+        + _faq_section(
+            "faq-heading", "GOT QUESTIONS?", "Answers before <strong>you start.</strong>",
+            "Clear monthly billing, regular reporting, and custom options for growing businesses.",
+            ((q, a if is_html else escape(a)) for q, a, is_html in faqs), faq_cta, initially_open=1,
+        )
+        + '<section class="section production-final-cta-section" id="contact" aria-labelledby="final-cta-heading">'
         '<div class="wrap">'
         '<div class="panel production-final-cta">'
         '<div>'
@@ -1891,7 +1904,7 @@ def pricing_page(old, route):
         '</section>'
         '</main>'
     )
-    return render_custom_doc(route, seo_old, main, classes="lm-template production-page production-pricing-doc")
+    return render_custom_doc(route, seo_old, main, classes="lm-template production-page production-pricing-doc", has_faq=True)
 
 
 def uae_web_landing_page(old, route):
@@ -2045,11 +2058,6 @@ def uae_web_landing_page(old, route):
             "Just reach out. We regularly handle custom requests, from API integrations to tailored user flows.",
         ),
     ]
-    faq_items = "".join(
-        f'<details{" open" if idx == 0 else ""}><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
-        for idx, (q, a) in enumerate(faqs)
-    )
-
     hero_cta = _dialog_button(
         'Talk to our experts <span aria-hidden="true">&rarr;</span>',
         cls="lm-btn primary large",
@@ -2156,18 +2164,12 @@ def uae_web_landing_page(old, route):
         f'<div class="web-projects production-case-grid production-uae-case-grid">{"".join(case_cards)}</div>'
         '</div>'
         '</section>'
-        '<section class="section production-faq-section" id="faq" aria-labelledby="uae-faq-heading">'
-        '<div class="wrap production-faq-layout">'
-        '<div class="production-faq-intro">'
-        '<p class="mono accent">GOT QUESTIONS?</p>'
-        '<h2 id="uae-faq-heading">Questions about <strong>your website?</strong></h2>'
-        '<p>Timelines, pricing ranges, CMS handover, and post-launch support — answered clearly upfront.</p>'
-        f'{faq_cta}'
-        '</div>'
-        f'<div class="production-faq-list">{faq_items}</div>'
-        '</div>'
-        '</section>'
-        '<section class="section production-final-cta-section" id="contact" aria-labelledby="uae-cta-heading">'
+        + _faq_section(
+            "uae-faq-heading", "GOT QUESTIONS?", "Questions about <strong>your website?</strong>",
+            "Timelines, pricing ranges, CMS handover, and post-launch support — answered clearly upfront.",
+            ((q, escape(a)) for q, a in faqs), faq_cta, initially_open=0,
+        )
+        + '<section class="section production-final-cta-section" id="contact" aria-labelledby="uae-cta-heading">'
         '<div class="wrap">'
         '<div class="panel production-final-cta">'
         '<div>'
@@ -2181,7 +2183,7 @@ def uae_web_landing_page(old, route):
         '</section>'
         '</main>'
     )
-    return render_custom_doc(route, old, main, classes="lm-template production-page production-uae-doc")
+    return render_custom_doc(route, old, main, classes="lm-template production-page production-uae-doc", has_faq=True)
 
 
 def build():

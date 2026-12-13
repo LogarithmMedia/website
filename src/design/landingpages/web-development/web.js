@@ -60,12 +60,4 @@
   if (summary) document.querySelectorAll('input[name=project]').forEach(input => input.addEventListener('change', () => {
     summary.textContent = 'Selected: ' + input.value;
   }));
-  document.querySelectorAll('.web-faq-list details').forEach(details => details.addEventListener('toggle', () => {
-    const answer = details.querySelector('p');
-    if (details.open && allowed() && answer.animate) {
-      const animation = answer.animate([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out',id:'web-faq'});
-      animations.set(answer,animation);
-      animation.finished.catch(()=>{}).finally(()=>{if(animations.get(answer)===animation)animations.delete(answer);});
-    }
-  }));
 })();
