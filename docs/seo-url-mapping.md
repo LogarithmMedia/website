@@ -38,7 +38,7 @@ Archive captured 2026-12-11. The complete route inventory is in [seo-url-mapping
 | /how-an-seo-agency-unlocks-business-growth-in-2026/ | old-site-archive/pages/how-an-seo-agency-unlocks-business-growth-in-2026/index.md | /how-an-seo-agency-unlocks-business-growth-in-2026/ | 200 | New shared post template; preserve entire article, metadata and links; current Media Library artwork only |
 | /about-us/ | Preview: pages/about/index.html + old-site-archive/pages/about-us/index.md | /about-us/ | 200 | Existing visual reference; reconstruct archived content and SEO |
 | /contact-us/ | old-site-archive/pages/contact-us/index.md + shared production design system (new contact page) | /contact-us/ | 200 | New contact page; rebuild with shared design system, archived content and SEO, current Media Library artwork and working form |
-| /google-form-contact/ | old-site-archive/pages/google-form-contact/index.md | /google-form-contact/ | 200 | Rebuild from archive; new shared design template needed |
+| /google-form-contact/ | Server redirect | /contact-us/ | 301 | Permanent redirect to unified contact page |
 | /privacy-cookie-policy/ | old-site-archive/pages/privacy-cookie-policy/index.md | /privacy-cookie-policy/ | 200 | Rebuild from archive; new shared design template needed |
 | /refund-cancellation-policy/ | old-site-archive/pages/refund-cancellation-policy/index.md | /refund-cancellation-policy/ | 200 | Rebuild from archive; new shared design template needed |
 | /terms-of-service/ | old-site-archive/pages/terms-of-service/index.md | /terms-of-service/ | 200 | Rebuild from archive; new shared design template needed |

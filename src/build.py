@@ -728,7 +728,7 @@ def consultation_grid():
 def contact(old,route):
     section = consultation_grid()
     intro = section.select_one(".production-contact-intro")
-    heading = "Consultation Request" if route == "/google-form-contact/" else old_h1(old)
+    heading = old_h1(old)
     intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(heading)}</h1>').h1)
     intro.img.attrs.pop("loading",None)
     intro.img["fetchpriority"] = "high"
@@ -1169,7 +1169,7 @@ def sitemap_page(old, route):
             continue
         ct = row["content_type"]
         raw_label = text(archived(r).title) or r
-        label = "Consultation Request" if r == "/google-form-contact/" else re.sub(r"\s*[-|]\s*Logarithm\s*Media.*$", "", raw_label)
+        label = "Digital Marketing Packages & Pricing" if r == "/digital-marketing/" else re.sub(r"\s*[-|]\s*Logarithm\s*Media.*$", "", raw_label)
         if r in legal_routes:
             groups[4][1].append((r, label))
         elif ct in ("service_detail",) or r in ("/services-2/", "/digital-marketing/", "/web-development/", "/web-development-landing-uae/", "/ecommerce-webdesign/"):
@@ -1191,6 +1191,589 @@ def sitemap_page(old, route):
         )
     grid = '<div class="production-sitemap-grid">' + "".join(cards) + '</div>'
     return document(route, old, wrap_content("Sitemap", grid, route, eyebrow="SITE DIRECTORY", subtitle="Browse every published page, service, case study, and insight on LogarithmMedia.", layout_class="production-sitemap-layout"))
+
+
+PRICING_SEO = {
+    "title": "Digital Marketing Packages & Pricing | LogarithmMedia",
+    "description": "Transparent monthly digital marketing packages from LogarithmMedia. Compare Starter, Booster, and Pro plans covering SEO, social media, email, PPC, and web development.",
+}
+
+
+def render_custom_doc(route, old, main, classes="lm-template production-page"):
+    return (
+        '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'
+        + metadata(old, route)
+        + '</head><body class="' + escape(classes) + '">'
+        + '<a class="skip" href="#main">Skip to content</a>'
+        + shared_header(route) + main + shared_footer() + contact_dialog()
+        + '</body></html>'
+    )
+
+
+def _pricing_seo_source(old):
+    cloned = parse(str(old))
+    if cloned.title:
+        cloned.title.string = PRICING_SEO["title"]
+    for meta in cloned.select("head meta"):
+        key = meta.get("name", meta.get("property", "")).lower()
+        if key in ("description", "og:description"):
+            meta["content"] = PRICING_SEO["description"]
+        elif key == "og:title":
+            meta["content"] = PRICING_SEO["title"]
+    for script in cloned.select('head script[type="application/ld+json"]'):
+        if "ti-site-data" in script.get("class", []) or not script.string:
+            continue
+        data = json.loads(script.string)
+        for node in data.get("@graph", []):
+            if node.get("@type") == "WebPage":
+                node["name"] = PRICING_SEO["title"]
+                node["description"] = PRICING_SEO["description"]
+        script.string = json.dumps(data, ensure_ascii=False)
+    return cloned
+
+
+def _dialog_button(label, cls="lm-btn primary", package="", services=""):
+    attrs = [
+        'type="button"',
+        f'class="{escape(cls)}"',
+        'commandfor="contact-dialog"',
+        'command="show-modal"',
+        'aria-haspopup="dialog"',
+    ]
+    if package:
+        attrs.append(f'data-contact-package="{escape(package)}"')
+    if services:
+        attrs.append(f'data-contact-services="{escape(services)}"')
+    return f'<button {" ".join(attrs)}>{label}</button>'
+
+
+def pricing_page(old, route):
+    seo_old = _pricing_seo_source(old)
+    tiers = [
+        {
+            "tier": "BASIC",
+            "name": "Starter",
+            "price": "14,999",
+            "desc": "Core organic search, social media, and email marketing to build steady online visibility.",
+            "features": [
+                "Search Engine Optimization",
+                "Social Media Management",
+                "Email Marketing",
+                "Monthly Reporting",
+                "1 Year Hosting + Domain included",
+            ],
+            "package": "Starter (₹14,999/month)",
+            "services": "SEO,Social media,Email",
+            "recommended": False,
+        },
+        {
+            "tier": "ADVANCED",
+            "name": "Booster",
+            "price": "28,999",
+            "desc": "Adds targeted PPC advertising alongside SEO, social media, and email to capture active demand.",
+            "features": [
+                "Search Engine Optimization",
+                "Social Media Management",
+                "Email Marketing",
+                "Monthly Reporting",
+                "PPC Advertising",
+                "1 Year Hosting + Domain included",
+            ],
+            "package": "Booster (₹28,999/month)",
+            "services": "SEO,Social media,Email,Google Ads",
+            "recommended": True,
+        },
+        {
+            "tier": "PREMIUM",
+            "name": "Pro",
+            "price": "44,999",
+            "desc": "Full-service digital marketing and website support combining SEO, PPC, content, and web development.",
+            "features": [
+                "Search Engine Optimization",
+                "Social Media Management",
+                "Email Marketing",
+                "Monthly Reporting",
+                "PPC Advertising",
+                "Content Marketing",
+                "Web Design & Development",
+                "1 Year Hosting + Domain included",
+            ],
+            "package": "Pro (₹44,999/month)",
+            "services": "SEO,Social media,Email,Google Ads,Content,Web development",
+            "recommended": False,
+        },
+    ]
+
+    tier_cards = []
+    for t in tiers:
+        rec_cls = " is-recommended" if t["recommended"] else ""
+        badge = '<span class="production-tier-badge">Recommended</span>' if t["recommended"] else ""
+        btn_cls = "lm-btn primary full" if t["recommended"] else "lm-btn secondary full"
+        items_html = "".join(
+            f'<li><span class="production-check" aria-hidden="true">✓</span><span>{escape(f)}</span></li>'
+            for f in t["features"]
+        )
+        cta_btn = _dialog_button(
+            'Choose this package <span aria-hidden="true">&rarr;</span>',
+            cls=btn_cls,
+            package=t["package"],
+            services=t["services"],
+        )
+        tier_cards.append(
+            f'<article class="panel production-tier-card{rec_cls}">'
+            f'<div class="production-tier-top"><p class="mono accent">{escape(t["tier"])}</p>{badge}</div>'
+            f'<h3>{escape(t["name"])}</h3>'
+            f'<p class="production-tier-desc">{escape(t["desc"])}</p>'
+            f'<p class="production-tier-price">'
+            f'<span class="production-tier-currency">₹</span>'
+            f'<span class="production-tier-amount">{escape(t["price"])}</span>'
+            f'<span class="production-tier-period">/month</span>'
+            f'</p>'
+            f'<ul class="production-tier-features">{items_html}</ul>'
+            f'<div class="production-tier-action">{cta_btn}</div>'
+            f'</article>'
+        )
+
+    includes = [
+        "Zero tech headaches",
+        "Transparent reporting",
+        "Free consultation",
+        "Quick on-boarding",
+        "Simple pricing",
+    ]
+    includes_html = "".join(
+        f'<li><span class="production-strip-check" aria-hidden="true">✓</span><span>{escape(item)}</span></li>'
+        for item in includes
+    )
+
+    platforms = [
+        "Meta",
+        "Google Ads",
+        "Google Analytics",
+        "Ahrefs",
+        "SEMrush",
+        "HubSpot",
+        "Mailchimp",
+        "WordPress",
+    ]
+    platforms_html = "".join(
+        f'<li class="production-platform-item"><span>{escape(name)}</span></li>'
+        for name in platforms
+    )
+
+    faqs = [
+        (
+            "How soon can I expect results?",
+            "Paid ads typically show impact in 1–2 weeks, while SEO generally takes 2–4 months. We set clear expectations based on your goals before launch.",
+            False,
+        ),
+        (
+            "Do I need to sign a long-term contract?",
+            'No. Our services are billed monthly with no long-term contract. You can upgrade or pause your plan, and cancellations require at least 15 days’ written notice, as set out in our <a href="/refund-cancellation-policy/">Refund &amp; Cancellation Policy</a>.',
+            True,
+        ),
+        (
+            "Will I receive performance reports?",
+            "Yes. We provide weekly reports and monthly strategy reviews to keep performance transparent and measurable.",
+            False,
+        ),
+        (
+            "What platforms do you run ads on?",
+            "We manage campaigns across Google, Facebook, Instagram, YouTube, and LinkedIn — chosen around your target audience and goals.",
+            False,
+        ),
+        (
+            "Can I request custom packages?",
+            "Yes. We tailor our plans to your industry, goals, and budget. Talk to our team and we will put together a scope that fits.",
+            False,
+        ),
+    ]
+    faq_items = []
+    for idx, (q, a, is_html) in enumerate(faqs):
+        open_attr = " open" if idx == 1 else ""
+        answer_html = a if is_html else escape(a)
+        faq_items.append(
+            f'<details{open_attr}><summary>{escape(q)}</summary><p>{answer_html}</p></details>'
+        )
+
+    hero_cta = _dialog_button(
+        'Talk to our experts <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn primary large",
+        package="Digital Marketing Consultation",
+    )
+    faq_cta = _dialog_button(
+        'Talk to our experts <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn secondary",
+        package="Digital Marketing Enquiry",
+    )
+    final_cta = _dialog_button(
+        'Talk to our experts <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn primary large",
+        package="Digital Marketing Consultation",
+    )
+
+    main = (
+        '<main id="main" class="production-main production-pricing-page" tabindex="-1">'
+        '<section class="hero lm-template-intro production-pricing-hero">'
+        '<div class="wrap">'
+        '<nav class="production-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Packages</span></nav>'
+        '<p class="mono accent">PACKAGES &amp; PRICING</p>'
+        '<h1>Digital marketing <strong>packages.</strong></h1>'
+        '<p class="lead">Transparent monthly plans built around tailored SEO, paid advertising, social media, and clear reporting — with no long-term contracts.</p>'
+        '<div class="actions production-pricing-hero-actions">'
+        f'{hero_cta}'
+        '<a class="lm-btn secondary large" href="#pricing-plans">Compare packages</a>'
+        '</div>'
+        '<ul class="production-hero-points">'
+        '<li><span aria-hidden="true">✓</span> Tailored SEO &amp; search visibility</li>'
+        '<li><span aria-hidden="true">✓</span> Paid ads built to scale enquiries</li>'
+        '<li><span aria-hidden="true">✓</span> Weekly reports &amp; monthly reviews</li>'
+        '</ul>'
+        '</div>'
+        '</section>'
+        '<section class="section production-pricing-section" id="pricing-plans" aria-labelledby="pricing-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">TRANSPARENT PRICING</p>'
+        '<h2 id="pricing-heading">Monthly plans built <strong>for growth.</strong></h2></div>'
+        '<p>Straightforward monthly billing with no lock-in. Pick a tier or ask us for a custom scope.</p>'
+        '</div>'
+        f'<div class="production-pricing-grid">{"".join(tier_cards)}</div>'
+        '<p class="production-pricing-note">All plans are billed monthly with no long-term lock-in. Need a tailored mix of channels? Ask us for a custom package.</p>'
+        '</div>'
+        '</section>'
+        '<section class="production-includes-strip" aria-labelledby="includes-heading">'
+        '<div class="wrap production-includes-inner">'
+        '<p class="mono" id="includes-heading">WHAT EVERY PLAN INCLUDES</p>'
+        f'<ul class="production-includes-list">{includes_html}</ul>'
+        '</div>'
+        '</section>'
+        '<section class="section production-platforms-section" aria-labelledby="platforms-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">PLATFORMS WE USE</p>'
+        '<h2 id="platforms-heading">Managed across <strong>proven tools.</strong></h2></div>'
+        '<p>Search, paid media, analytics, CRM, email, and CMS platforms used across our client campaigns.</p>'
+        '</div>'
+        f'<ul class="production-platforms-grid" role="list">{platforms_html}</ul>'
+        '</div>'
+        '</section>'
+        '<section class="section production-faq-section" id="faq" aria-labelledby="faq-heading">'
+        '<div class="wrap production-faq-layout">'
+        '<div class="production-faq-intro">'
+        '<p class="mono accent">GOT QUESTIONS?</p>'
+        '<h2 id="faq-heading">Answers before <strong>you start.</strong></h2>'
+        '<p>Clear monthly billing, regular reporting, and custom options for growing businesses.</p>'
+        f'{faq_cta}'
+        '</div>'
+        f'<div class="production-faq-list">{"".join(faq_items)}</div>'
+        '</div>'
+        '</section>'
+        '<section class="section production-final-cta-section" id="contact" aria-labelledby="final-cta-heading">'
+        '<div class="wrap">'
+        '<div class="panel production-final-cta">'
+        '<div>'
+        '<p class="mono accent">CUSTOM PACKAGES &amp; CONSULTATION</p>'
+        '<h2 id="final-cta-heading">Not sure which package <strong>fits best?</strong></h2>'
+        '<p>Share your website, channels, and goals. We’ll recommend the right tier or put together a custom monthly plan during a free consultation.</p>'
+        '</div>'
+        f'<div class="actions">{final_cta}</div>'
+        '</div>'
+        '</div>'
+        '</section>'
+        '</main>'
+    )
+    return render_custom_doc(route, seo_old, main, classes="lm-template production-page production-pricing-doc")
+
+
+def uae_web_landing_page(old, route):
+    hero_asset = next(a for a in CANDIDATES if a["id"] == "LM-MEDIA-HOME-016-A")
+    hero_img = (
+        f'<img class="production-uae-hero-img" src="{media_url(hero_asset)}" '
+        f'alt="{escape(hero_asset["alt"])}" width="{hero_asset["width"]}" '
+        f'height="{hero_asset["height"]}" loading="eager" fetchpriority="high" decoding="async">'
+    )
+
+    highlights = [
+        "Free Post-Launch Support",
+        "Clear Pricing",
+        "Free Domain & Hosting",
+    ]
+    highlights_html = "".join(
+        f'<li><span class="production-strip-check" aria-hidden="true">✓</span><span>{escape(item)}</span></li>'
+        for item in highlights
+    )
+
+    services = [
+        (
+            "01",
+            "Custom Website Design",
+            "Unique, brand-aligned designs that engage visitors and guide them to take action — tailor-made experiences rather than generic templates.",
+        ),
+        (
+            "02",
+            "Mobile-Friendly Builds",
+            "Every site we build is fully responsive and mobile-optimised, designed to work reliably across every device and screen size.",
+        ),
+        (
+            "03",
+            "Speed Optimisation",
+            "Faster websites support a better user experience and SEO. We fine-tune performance so pages load quickly on every device.",
+        ),
+        (
+            "04",
+            "Maintenance & Support",
+            "Stay worry-free post-launch. We handle updates, security, backups, and ongoing tweaks so your site keeps running smoothly.",
+        ),
+        (
+            "05",
+            "E-Commerce Development",
+            "Scalable online stores that make selling seamless — built on Shopify, WooCommerce, or custom frameworks to fit your goals.",
+        ),
+        (
+            "06",
+            "WordPress Development",
+            "From custom themes to advanced plugins, we build secure, flexible WordPress sites that are easy to manage and beginner-friendly.",
+        ),
+    ]
+    services_html = "".join(
+        f'<article class="panel production-uae-service-card">'
+        f'<p class="mono accent">{num}</p>'
+        f'<h3>{escape(title)}</h3>'
+        f'<p>{escape(desc)}</p>'
+        f'</article>'
+        for num, title, desc in services
+    )
+
+    process_steps = [
+        (
+            "01",
+            "Fast Turnaround Time",
+            "We combine agile processes and clear timelines to deliver websites efficiently without cutting corners.",
+            "3–6 weeks typical custom build",
+        ),
+        (
+            "02",
+            "Easy & Simple Client Onboarding",
+            "No endless forms or confusing handoffs. From kickoff to delivery, you know what is happening and what comes next — fast communication, clear steps, zero hassle.",
+            "Structured milestones",
+        ),
+        (
+            "03",
+            "Reliable Post-Launch Support",
+            "Our work does not stop at launch. We stay available for updates, tweaks, and questions so your website stays secure, current, and optimised.",
+            "Ongoing care & handover",
+        ),
+    ]
+    process_html = "".join(
+        f'<li class="panel production-uae-step">'
+        f'<div class="production-uae-step-num" aria-hidden="true">{num}</div>'
+        f'<h3>{escape(title)}</h3>'
+        f'<p>{escape(desc)}</p>'
+        f'<p class="mono production-uae-step-meta">{escape(meta)}</p>'
+        f'</li>'
+        for num, title, desc, meta in process_steps
+    )
+
+    platforms = [
+        "WordPress",
+        "Figma",
+        "Google Analytics",
+        "Google Ads",
+        "Meta",
+        "Ahrefs",
+        "SEMrush",
+        "HubSpot",
+        "Mailchimp",
+    ]
+    platforms_html = "".join(
+        f'<li class="production-platform-item"><span>{escape(name)}</span></li>'
+        for name in platforms
+    )
+
+    case_cards = []
+    for href, card_title in (
+        ("/portfolio/social-media-marketing/", "Social Media Marketing"),
+        ("/portfolio/ppc-advertising/", "PPC Advertising"),
+    ):
+        eyebrow, summary, timeline = CASE_SUMMARIES[href]
+        case_asset = artwork(href)
+        case_img = (
+            f'<img src="{media_url(case_asset)}" alt="{escape(case_asset["alt"])}" '
+            f'width="{case_asset["width"]}" height="{case_asset["height"]}" loading="lazy" decoding="async">'
+        )
+        case_cards.append(
+            f'<article class="web-project">'
+            f'<div class="web-project-media">{case_img}</div>'
+            f'<div class="web-project-text">'
+            f'<p class="mono accent">{escape(eyebrow)}</p>'
+            f'<h3>{escape(card_title)}</h3>'
+            f'<p>{escape(summary)}</p>'
+            f'<p class="mono">{escape(timeline)}</p>'
+            f'<a class="store-link" href="{escape(href)}">Read case study <span aria-hidden="true">&rarr;</span></a>'
+            f'</div>'
+            f'</article>'
+        )
+
+    faqs = [
+        (
+            "How long does it take to build a custom website?",
+            "Timelines vary based on scope, and most custom websites take 3–6 weeks from initial briefing to launch. We provide a clear timeline after the discovery call.",
+        ),
+        (
+            "Do you offer post-launch support and maintenance?",
+            "Yes. Every project includes free post-launch support, and we offer monthly maintenance plans to keep your site secure and updated.",
+        ),
+        (
+            "What’s the cost of a typical web development project?",
+            "Pricing depends on features and complexity. Basic websites start around ₹10,000–₹25,000, while advanced platforms such as e-commerce or custom development are quoted after consultation.",
+        ),
+        (
+            "Can I make updates to the website myself?",
+            "Yes. We build on user-friendly platforms like WordPress and Elementor and provide handover tutorials so you stay in control of your content.",
+        ),
+        (
+            "What if I need something not listed in your services?",
+            "Just reach out. We regularly handle custom requests, from API integrations to tailored user flows.",
+        ),
+    ]
+    faq_items = "".join(
+        f'<details{" open" if idx == 0 else ""}><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
+        for idx, (q, a) in enumerate(faqs)
+    )
+
+    hero_cta = _dialog_button(
+        'Talk to our experts <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn primary large",
+        package="Website Development Quote",
+        services="Web development",
+    )
+    process_cta = _dialog_button(
+        'Get started <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn primary",
+        package="Website Development Quote",
+        services="Web development",
+    )
+    faq_cta = _dialog_button(
+        'Ask about your website <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn secondary",
+        package="Website Development Enquiry",
+        services="Web development",
+    )
+    final_cta = _dialog_button(
+        'Request a free quote <span aria-hidden="true">&rarr;</span>',
+        cls="lm-btn primary large",
+        package="Website Development Quote",
+        services="Web development",
+    )
+
+    main = (
+        '<main id="main" class="production-main production-uae-page" tabindex="-1">'
+        '<section class="hero production-uae-hero" id="hero" aria-labelledby="uae-hero-title">'
+        '<div class="wrap production-uae-hero-grid">'
+        '<div class="production-uae-hero-copy">'
+        '<nav class="production-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services-2/">Services</a> / <span>Website Development</span></nav>'
+        '<p class="mono accent">WEBSITE DEVELOPMENT MADE SIMPLE</p>'
+        '<h1 id="uae-hero-title">Websites built to <strong>convert visitors into customers.</strong></h1>'
+        '<p class="lead">We build modern, scalable, high-performance websites that support real growth for your business — from focused landing pages to full-scale platforms.</p>'
+        '<div class="actions production-uae-hero-actions">'
+        f'{hero_cta}'
+        '<a class="lm-btn secondary large" href="#services">Explore services</a>'
+        '</div>'
+        '<ul class="production-hero-points">'
+        '<li><span aria-hidden="true">✓</span> Custom design tailored to your brand</li>'
+        '<li><span aria-hidden="true">✓</span> SEO-ready and fast-loading</li>'
+        '<li><span aria-hidden="true">✓</span> Built for conversions, not just clicks</li>'
+        '<li><span aria-hidden="true">✓</span> Delivered on time, fully supported</li>'
+        '</ul>'
+        '</div>'
+        '<div class="production-uae-stage">'
+        '<div class="production-uae-visual">'
+        '<div class="production-uae-chrome" aria-hidden="true">'
+        '<span class="production-uae-dots"><i></i><i></i><i></i></span>'
+        '<span class="mono">CUSTOM · RESPONSIVE · SEO-READY</span>'
+        '</div>'
+        f'<div class="production-uae-media">{hero_img}</div>'
+        '</div>'
+        '</div>'
+        '</div>'
+        '</section>'
+        '<section class="production-includes-strip" aria-labelledby="uae-highlights-heading">'
+        '<div class="wrap production-includes-inner">'
+        '<p class="mono" id="uae-highlights-heading">INCLUDED WITH YOUR BUILD</p>'
+        f'<ul class="production-includes-list">{highlights_html}</ul>'
+        '</div>'
+        '</section>'
+        '<section class="section" id="services" aria-labelledby="uae-services-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">SERVICES WE OFFER</p>'
+        '<h2 id="uae-services-heading">Everything your business <strong>website needs.</strong></h2></div>'
+        '<p>From brand-aligned custom design and responsive builds to e-commerce stores and post-launch maintenance.</p>'
+        '</div>'
+        f'<div class="production-uae-services-grid">{services_html}</div>'
+        '</div>'
+        '</section>'
+        '<section class="section production-uae-process-section" id="process" aria-labelledby="uae-process-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">WHY CHOOSE LOGARITHMMEDIA</p>'
+        '<h2 id="uae-process-heading">Clear timelines, <strong>dependable delivery.</strong></h2></div>'
+        '<p>From kickoff to launch and post-launch care, you always know what is happening and what comes next.</p>'
+        '</div>'
+        f'<ol class="production-uae-process-grid">{process_html}</ol>'
+        '<div class="production-uae-process-foot">'
+        '<p>Need custom integrations, WordPress, Shopify, or WooCommerce? We scope every build around your goals.</p>'
+        f'{process_cta}'
+        '</div>'
+        '</div>'
+        '</section>'
+        '<section class="section production-platforms-section" aria-labelledby="uae-platforms-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">PLATFORMS WE USE</p>'
+        '<h2 id="uae-platforms-heading">Built with trusted <strong>design &amp; web tools.</strong></h2></div>'
+        '<p>Design, CMS, analytics, and marketing platforms ready to connect from day one.</p>'
+        '</div>'
+        f'<ul class="production-platforms-grid is-nine" role="list">{platforms_html}</ul>'
+        '</div>'
+        '</section>'
+        '<section class="section" id="work" aria-labelledby="uae-work-heading">'
+        '<div class="wrap">'
+        '<div class="section-head">'
+        '<div><p class="mono accent">CASE STUDIES</p>'
+        '<h2 id="uae-work-heading">Published <strong>client work.</strong></h2></div>'
+        '<p>Explore how LogarithmMedia plans and delivers campaigns across digital channels.</p>'
+        '</div>'
+        f'<div class="web-projects production-case-grid production-uae-case-grid">{"".join(case_cards)}</div>'
+        '</div>'
+        '</section>'
+        '<section class="section production-faq-section" id="faq" aria-labelledby="uae-faq-heading">'
+        '<div class="wrap production-faq-layout">'
+        '<div class="production-faq-intro">'
+        '<p class="mono accent">GOT QUESTIONS?</p>'
+        '<h2 id="uae-faq-heading">Questions about <strong>your website?</strong></h2>'
+        '<p>Timelines, pricing ranges, CMS handover, and post-launch support — answered clearly upfront.</p>'
+        f'{faq_cta}'
+        '</div>'
+        f'<div class="production-faq-list">{faq_items}</div>'
+        '</div>'
+        '</section>'
+        '<section class="section production-final-cta-section" id="contact" aria-labelledby="uae-cta-heading">'
+        '<div class="wrap">'
+        '<div class="panel production-final-cta">'
+        '<div>'
+        '<p class="mono accent">READY FOR YOUR BUSINESS WEBSITE?</p>'
+        '<h2 id="uae-cta-heading">Request your <strong>free website quote.</strong></h2>'
+        '<p>Share your business goals, pages, and required features. We’ll follow up with a clear scope, timeline, and estimate.</p>'
+        '</div>'
+        f'<div class="actions">{final_cta}</div>'
+        '</div>'
+        '</div>'
+        '</section>'
+        '</main>'
+    )
+    return render_custom_doc(route, old, main, classes="lm-template production-page production-uae-doc")
 
 
 def build():
@@ -1218,8 +1801,12 @@ def build():
             page = document(route,old,blog(old,route))
         elif kind in BLOG_ARCHIVE_TYPES:
             page = document(route,old,blog_archive(old,route))
-        elif route in ("/contact-us/","/google-form-contact/"):
+        elif route == "/contact-us/":
             page = document(route,old,contact(old,route))
+        elif route == "/digital-marketing/":
+            page = pricing_page(old, route)
+        elif route == "/web-development-landing-uae/":
+            page = uae_web_landing_page(old, route)
         elif route == "/sitemap.html":
             page = sitemap_page(old, route)
         elif (source.startswith(("pages/","landingpages/")) and source.endswith("/index.html") and (DESIGN/source).is_file()):

@@ -54,15 +54,16 @@ def verify_pages():
             continue
         s=soup(result["body"])
         old=build.archived(route)
+        seo_expected=build._pricing_seo_source(old) if route=="/digital-marketing/" else old
         titles = s.select("title")
-        check(len(titles)==1 and titles[0].get_text(strip=True)==old.title.get_text(strip=True),"title",route)
+        check(len(titles)==1 and titles[0].get_text(strip=True)==seo_expected.title.get_text(strip=True),"title",route)
         canonicals = s.select('link[rel="canonical"]')
         check(len(canonicals)==1 and canonicals[0].get("href")==build.BASE+route,"canonical",route)
-        for key,value in metadata(old).items():
+        for key,value in metadata(seo_expected).items():
             check(metadata(s).get(key)==value,"preserved_meta",(route,key))
         check(len(s.select("h1"))==1,"one_h1",route)
         check(bool(s.select_one('meta[name="google-site-verification"]')),"search_console",route)
-        old_schemas=schemas(old)
+        old_schemas=schemas(seo_expected)
         new_schemas=schemas(s)
         check(bool(new_schemas),"schema_present",route)
         if old_schemas: check(new_schemas==old_schemas,"preserved_schema",route)
@@ -153,7 +154,7 @@ class TestRelay(socketserver.StreamRequestHandler):
             else: self.reply(b"250 OK")
 
 def verify_contact():
-    for path in ("/contact-us/","/google-form-contact/"):
+    for path in ("/contact-us/",):
         s=soup(request(path)["body"])
         f=s.select_one("form#contact-form")
         check(f and f["action"]=="/api/contact" and f["method"]=="post","shared_contact_form",path)
