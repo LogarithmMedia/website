@@ -254,8 +254,16 @@ def old_body(old,route):
     main = old.select_one("#pxl-content-main") or old.select_one("#pxl-main")
     if not main: return ""
     return clean_archive(main,route).decode_contents()
-def wrap_content(title, body, route, art=None, extra=""):
-    return f'<main id="main" class="production-main" tabindex="-1"><section class="production-hero wrap"><p class="mono accent"><a href="/">Home</a> / {escape(title)}</p><h1>{escape(title)}</h1>{extra}</section><div class="wrap production-layout">{art_html(art) if art else ""}<div class="production-prose">{body}</div></div></main>'
+def wrap_content(title, body, route, art=None, extra="", eyebrow=None, subtitle=None, layout_class=""):
+    if eyebrow or subtitle:
+        crumb = f'<p class="mono production-crumb"><a href="/">Home</a> / {escape(title)}</p>'
+        eye = f'<p class="mono accent">{escape(eyebrow)}</p>' if eyebrow else ""
+        sub = f'<p class="production-hero-sub">{escape(subtitle)}</p>' if subtitle else ""
+        head = f'<section class="production-hero wrap">{crumb}<div class="production-page-head"><div>{eye}<h1>{escape(title)}</h1>{extra}</div>{sub}</div></section>'
+    else:
+        head = f'<section class="production-hero wrap"><p class="mono accent"><a href="/">Home</a> / {escape(title)}</p><h1>{escape(title)}</h1>{extra}</section>'
+    cls = ("wrap production-layout " + layout_class).strip()
+    return f'<main id="main" class="production-main" tabindex="-1">{head}<div class="{cls}">{art_html(art) if art else ""}<div class="production-prose">{body}</div></div></main>'
 BLOG_CONTENT_TYPES = {"blog_post", "author_archive", "author_archive_paged", "category_archive", "category_archive_paged"}
 BLOG_ARCHIVE_TYPES = {"author_archive", "author_archive_paged", "category_archive", "category_archive_paged"}
 BLOG_CATEGORY_META = {
@@ -671,6 +679,8 @@ def form_html(form_id="contact-form"):
         node["id"] = field_id
         node["autocomplete"] = autocomplete
         node["maxlength"] = str(limit)
+        if name == "website":
+            node["placeholder"] = "https://yourwebsite.com"
         node.attrs.pop("data-audit-field",None)
     for option in form.select("input[name=service]"):
         option["value"] = text(option.parent)
@@ -717,6 +727,9 @@ def consultation_grid():
     intro.attrs = {"class": "production-contact-intro"}
     panel = section.select_one(".lm-home-hero-audit")
     panel.attrs = {"class": "panel production-contact-panel", "aria-labelledby": "lead-form"}
+    eyebrow = panel.select_one(".lm-home-hero-audit-copy .mono")
+    if eyebrow:
+        eyebrow.string = "FREE GROWTH CONSULTATION"
     panel.select_one("form").replace_with(parse(form_html()).form)
     panel.select_one("[data-audit-unavailable]").decompose()
     section["class"] = ["production-contact-grid"]
@@ -726,10 +739,21 @@ def consultation_grid():
 def contact(old,route):
     section = consultation_grid()
     intro = section.select_one(".production-contact-intro")
-    intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(old_h1(old))}</h1>').h1)
+    heading = "Consultation Request" if route == "/google-form-contact/" else old_h1(old)
+    intro.select_one(".mono").replace_with(parse(f'<h1 class="mono accent">{escape(heading)}</h1>').h1)
     intro.img.attrs.pop("loading",None)
     intro.img["fetchpriority"] = "high"
-    details = '<section class="wrap production-contact-channels" aria-labelledby="contact-channels"><h2 id="contact-channels">Other ways to <strong>reach us.</strong></h2><div class="production-contact-channels-grid"><div><h3>Email us</h3><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p></div><div><h3>Call us</h3><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p></div><div><h3>Visit our office</h3><address>133 Westend Marg,<br>New Delhi 110030</address></div></div></section>'
+    details = (
+        '<section class="wrap production-contact-channels" aria-labelledby="contact-channels">'
+        '<div class="section-head"><div><p class="mono accent">DIRECT CHANNELS</p>'
+        '<h2 id="contact-channels">Other ways to <strong>reach us.</strong></h2></div>'
+        '<p>Prefer email, phone, or an in-person conversation in New Delhi? Reach our team directly.</p></div>'
+        '<div class="production-contact-channels-grid">'
+        '<div class="panel"><p class="mono accent">EMAIL</p><h3>Email us</h3><p><a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a></p></div>'
+        '<div class="panel"><p class="mono accent">PHONE</p><h3>Call us</h3><p><a href="tel:+919667819241">+91 9667819241</a><br><a href="tel:+911142147364">+91 11 42147364</a></p></div>'
+        '<div class="panel"><p class="mono accent">OFFICE</p><h3>Visit our office</h3><address>133 Westend Marg,<br>New Delhi 110030</address></div>'
+        '</div></section>'
+    )
     return '<main id="main" class="production-main production-contact-page" tabindex="-1"><section class="wrap production-contact-section">'+str(section)+'</section>'+details+'</main>'
 def landing(old,route,source):
     d = design_page(source)
@@ -759,12 +783,6 @@ def landing(old,route,source):
     # JSON visual selection scripts can live after main in the source.
     for node in d.body.select("script[type='application/json']"):
         if not node.find_parent("main"): main.append(node.extract())
-    if route in ("/about-us/","/services-2/","/case-studies/"):
-        archive_content = old_body(old,route)
-        if archive_content.strip():
-            archive_section = parse('<section class="wrap production-related"><h2>More about '+escape(old_h1(old))+'</h2><div class="production-prose">'+archive_content+'</div></section>')
-            for heading in archive_section.select("h1"): heading.name = "h2"
-            main.append(archive_section)
     h = text(main.h1)
     if old_h1(old) and h != old_h1(old): REPORT.append(("approved_design_heading",route,old_h1(old)+" -> "+h))
     return document(route,old,str(main),d," ".join(d.body.get("class",[]))+" production-page")
@@ -815,6 +833,352 @@ def legacy_media():
                     REDIRECTS[path] = media_url(artwork(route))
                     REPORT.append(("legacy_metadata_image_redirect",path,REDIRECTS[path]))
 
+LEGAL_SUBTITLES = {
+    "/privacy-cookie-policy/": "How LogarithmMedia collects, uses, shares, and protects your personal information.",
+    "/terms-of-service/": "Terms governing access to and use of LogarithmMedia’s website and digital marketing services.",
+    "/refund-cancellation-policy/": "Terms governing service cancellations, pre-paid engagements, and refund eligibility reviews.",
+}
+
+
+def _linkify_email(raw):
+    escaped = escape(raw)
+    return escaped.replace("contact@logarithmmedia.com", '<a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a>')
+
+
+def legal_page(old, route):
+    title = old_h1(old)
+    frag = parse(old_body(old, route))
+    editor = frag.select_one(".elementor-widget-text-editor") or frag
+    updated = "23 June 2025"
+    sections = []
+    current = {"heading": None, "blocks": []}
+    for child in editor.children:
+        if getattr(child, "name", None) is None:
+            continue
+        txt = text(child)
+        if not txt or child.name == "hr" or (child.name == "div" and child.find("hr")):
+            continue
+        if child.name == "p" and txt.lower().startswith("last updated:"):
+            cleaned_date = re.sub(r"(?i)^last updated:\s*", "", txt).strip("[] ")
+            if cleaned_date:
+                updated = cleaned_date.replace("/", " ")
+            continue
+        if child.name == "p" and txt in (title, "Terms of Service", "Refund & Cancellation Policy"):
+            continue
+        if child.name == "p" and "Contact Information" in txt and "133 Westend Marg" in txt.replace("westend", "Westend"):
+            continue
+        if child.name == "h2":
+            if current["heading"] or current["blocks"]:
+                sections.append(current)
+            current = {"heading": txt, "blocks": []}
+            continue
+        current["blocks"].append(child)
+    if current["heading"] or current["blocks"]:
+        sections.append(current)
+
+    def render_blocks(blocks):
+        out = []
+        list_items = []
+        list_nums = []
+
+        def flush_list():
+            nonlocal list_items, list_nums
+            if not list_items:
+                return
+            ordered = list_nums and list_nums[0] == 1 and list_nums == list(range(1, len(list_nums) + 1))
+            tag = "ol" if ordered else "ul"
+            out.append(f"<{tag}>" + "".join(f"<li>{_linkify_email(item)}</li>" for item in list_items) + f"</{tag}>")
+            list_items = []
+            list_nums = []
+
+        for node in blocks:
+            txt = text(node)
+            if not txt:
+                continue
+            if node.name == "p":
+                if re.match(r"^\d+\.\d+\.\s+", txt):
+                    flush_list()
+                    out.append(f"<h3>{escape(txt.rstrip(':'))}</h3>")
+                    continue
+                if txt == "Types we use:":
+                    flush_list()
+                    out.append("<h3>Types we use</h3>")
+                    continue
+                if txt.startswith("When you contact us, fill out a form"):
+                    flush_list()
+                    out.append("<p>When you contact us, fill out a form, or use our services, we may collect:</p>")
+                    continue
+                if txt.startswith("We may collect:"):
+                    flush_list()
+                    spans = [text(sp) for sp in node.select("span") if text(sp)]
+                    list_items.extend(spans)
+                    continue
+                if node.find_all("span") and all(c.name == "span" or not str(c).strip() for c in node.children) and len(node.select("span")) >= 2 and not re.match(r"^\d+\.", txt):
+                    list_items.extend(text(sp) for sp in node.select("span") if text(sp))
+                    continue
+                m = re.match(r"^(\d+)\.\s*(.+)$", txt)
+                if m:
+                    num, body_txt = int(m.group(1)), m.group(2).strip()
+                    body_txt = body_txt.replace("Contac@logarithmmedia.com", "contact@logarithmmedia.com")
+                    is_para = body_txt.endswith(":") or ". " in body_txt or body_txt.startswith(("We ", "Approval ", "Contact us ", "Cancellations "))
+                    if is_para:
+                        flush_list()
+                        out.append(f"<p>{_linkify_email(body_txt)}</p>")
+                    else:
+                        list_items.append(body_txt)
+                        list_nums.append(num)
+                    continue
+                flush_list()
+                # Preserve inline links (e.g., Your Online Choices) and bold lead-ins.
+                clean_p = parse(str(node))
+                for bad in clean_p.select("[style],[class]"):
+                    bad.attrs.pop("style", None)
+                    bad.attrs.pop("class", None)
+                for link in clean_p.select("a[href='http://www.youronlinechoices.com']"):
+                    link["href"] = "https://www.youronlinechoices.com/"
+                out.append(str(clean_p.p))
+            else:
+                flush_list()
+                out.append(str(node))
+        flush_list()
+        return "".join(out)
+
+    toc_links = []
+    body_parts = []
+    sec_num = 0
+    for sec in sections:
+        html_blocks = render_blocks(sec["blocks"])
+        if sec["heading"]:
+            sec_num += 1
+            sec_id = f"section-{sec_num}"
+            toc_links.append(f'<li><a href="#{sec_id}">{escape(sec["heading"])}</a></li>')
+            body_parts.append(f'<section class="production-legal-section" id="{sec_id}"><h2>{escape(sec["heading"])}</h2>{html_blocks}</section>')
+        elif html_blocks:
+            body_parts.append(f'<div class="production-legal-intro">{html_blocks}</div>')
+
+    contact_card = (
+        '<section class="panel production-legal-contact" id="contact-information">'
+        '<p class="mono accent">CONTACT INFORMATION</p>'
+        '<h2>Questions about this policy?</h2>'
+        '<p>LogarithmMedia · 133 Westend Marg, New Delhi 110030</p>'
+        '<p class="production-legal-links">'
+        '<a href="mailto:contact@logarithmmedia.com">contact@logarithmmedia.com</a>'
+        ' · <a href="tel:+919667819241">+91 9667819241</a>'
+        '</p></section>'
+    )
+    toc_links.append('<li><a href="#contact-information">Contact Information</a></li>')
+    toc_html = '<nav class="panel production-legal-toc" aria-label="On this page"><p class="mono accent">CONTENTS</p><ul>' + "".join(toc_links) + '</ul></nav>'
+    main_html = f'<div class="production-legal-grid"><div class="production-legal">{"".join(body_parts)}{contact_card}</div>{toc_html}</div>'
+    return document(route, old, wrap_content(title, main_html, route, eyebrow=f"LEGAL · UPDATED {updated.upper()}", subtitle=LEGAL_SUBTITLES[route], layout_class="production-legal-layout"))
+
+
+CASE_META = {
+    "/portfolio/ppc-advertising/": {
+        "eyebrow": "CASE STUDY · PAID SEARCH",
+        "subtitle": "How a geo-targeted Google Ads campaign drove local visibility and qualified enquiries for GSK Technologies.",
+        "category": ("Advertisement", "/case-category/advertisement/"),
+    },
+    "/portfolio/social-media-marketing/": {
+        "eyebrow": "CASE STUDY · SOCIAL MEDIA",
+        "subtitle": "How a 30-day social strategy helped Eye Spot Optician turn local engagement into store visits.",
+        "category": ("SMM", "/case-category/smm/"),
+    },
+}
+
+
+def _clean_accordion_text(node):
+    raw_html = node.decode_contents()
+    parts = [text(parse(chunk)) for chunk in re.split(r"<br\s*/?>", raw_html, flags=re.I)]
+    lines = [p for p in parts if p]
+    if not lines:
+        return ""
+    if lines[0].endswith(":") and len(lines) > 1:
+        intro = f"<p>{escape(lines[0])}</p>"
+        tail = ""
+        bullets = lines[1:]
+        if len(bullets) > 1 and bullets[-1].endswith(".") and len(bullets[-1]) > 75:
+            tail = f"<p>{escape(bullets[-1])}</p>"
+            bullets = bullets[:-1]
+        return intro + "<ul>" + "".join(f"<li>{escape(b)}</li>" for b in bullets) + "</ul>" + tail
+    return "".join(f"<p>{escape(line)}</p>" for line in lines)
+
+
+def case_study_page(old, route):
+    title = old_h1(old)
+    meta = CASE_META[route]
+    frag = parse(old_body(old, route))
+    details = []
+    for item in frag.select(".pxl-case-detail1 .pxl--item"):
+        lbl = text(item.select_one("label"))
+        if not lbl or lbl == "Client Rating":
+            continue
+        val = text(item.select_one("span"))
+        label_map = {"Client Name": "Client", "Problem": "Challenge", "Solving Time": "Timeline"}
+        lbl = label_map.get(lbl, lbl)
+        if lbl == "Challenge" and val == "online visibility":
+            val = "Low online visibility"
+        details.append((lbl, val))
+    details.append(("Category", f'<a href="{meta["category"][1]}">{escape(meta["category"][0])}</a>'))
+    dl_html = "<dl class=\"production-case-meta\">" + "".join(
+        f"<dt>{escape(k)}</dt><dd>{v if k == 'Category' else escape(v)}</dd>" for k, v in details
+    ) + "</dl>"
+
+    overview_card = (
+        '<aside class="panel production-case-overview">'
+        '<p class="mono accent">PROJECT OVERVIEW</p>'
+        '<h2>Engagement summary</h2>'
+        f'{dl_html}'
+        f'<div class="actions"><a class="lm-btn primary" href="{CONTACT}">Discuss a similar project &rarr;</a></div>'
+        '</aside>'
+    )
+    hero_split = f'<div class="production-case-hero"><div class="production-case-media">{art_html(artwork(route))}</div>{overview_card}</div>'
+
+    narrative = []
+    for widget in frag.select(".elementor-widget"):
+        if "pxl_heading" in widget.get("class", []):
+            h = text(widget.select_one("h3,h2"))
+            if not h or h in (title, "Logarithm Media Values", "Service Steps", "Clients Feedback"):
+                continue
+            narrative.append(f'<p class="production-case-lead">{escape(h)}</p>')
+        elif "pxl_text_editor" in widget.get("class", []):
+            inner = widget.select_one(".pxl-item--inner") or widget
+            for child in inner.children:
+                if getattr(child, "name", None) is None:
+                    continue
+                if child.name == "hr" or (child.name == "h2" and not text(child)):
+                    continue
+                if child.name in ("ol", "ul"):
+                    items = [text(li) for li in child.select("li") if text(li)]
+                    if items:
+                        narrative.append(f"<{child.name}>" + "".join(f"<li>{escape(i)}</li>" for i in items) + f"</{child.name}>")
+                elif text(child):
+                    narrative.append(str(child))
+
+    values = [text(li) for li in frag.select(".pxl-link li") if text(li)]
+    values_html = ""
+    if values:
+        values_html = (
+            '<section class="production-case-section">'
+            '<p class="mono accent">GUIDING PRINCIPLES</p>'
+            '<h2>How we approached the work</h2>'
+            '<ul class="production-case-values">' + "".join(f"<li>{escape(v)}</li>" for v in values) + "</ul>"
+            '</section>'
+        )
+
+    steps_cards = []
+    for item in frag.select(".pxl-accordion .pxl--item"):
+        h = text(item.select_one(".pxl-item-accordion"))
+        c = item.select_one(".pxl-item--content")
+        if h and c:
+            heading = "Strategy &amp; Rationale" if "Thoughts" in h else escape(h)
+            steps_cards.append(f'<article class="panel"><p class="mono accent">{heading.upper()}</p>{_clean_accordion_text(c)}</article>')
+    steps_html = ""
+    if steps_cards:
+        steps_html = (
+            '<section class="production-case-section">'
+            '<div class="section-head"><div><p class="mono accent">EXECUTION</p>'
+            '<h2>Campaign blueprint <strong>and toolkit.</strong></h2></div>'
+            '<p>Structure, channels, and tools used during the engagement.</p></div>'
+            '<div class="demo-grid">' + "".join(steps_cards) + '</div></section>'
+        )
+
+    quote_html = ""
+    fb = frag.select_one(".pxl-clients-feedback1")
+    if fb:
+        q = text(fb.select_one(".pxl-item-content")).strip('“”"')
+        who = text(fb.select_one(".pxl-item--title")).replace("Technolgies", "Technologies")
+        pos = text(fb.select_one(".pxl-item--position"))
+        if q:
+            quote_html = (
+                '<section class="production-case-section">'
+                '<figure class="panel production-case-quote">'
+                '<p class="mono accent">CLIENT FEEDBACK</p>'
+                f'<blockquote>“{escape(q)}”</blockquote>'
+                f'<figcaption><strong>{escape(who)}</strong>{(" · " + escape(pos)) if pos else ""}</figcaption>'
+                '</figure></section>'
+            )
+
+    cta_html = (
+        '<section class="production-case-section"><div class="lm-template-cta">'
+        '<div><h2>Plan your next project.</h2><p>Explore how paid search, social media, and conversion-focused pages can work together.</p></div>'
+        f'<div class="actions"><a class="lm-btn secondary" href="/case-studies/">All case studies</a><a class="lm-btn primary" href="{CONTACT}">Request a free consultation &rarr;</a></div>'
+        '</div></section>'
+    )
+    body = f'{hero_split}<div class="production-case-body"><div class="production-case-narrative">{"".join(narrative)}</div>{steps_html}{values_html}{quote_html}{cta_html}</div>'
+    return document(route, old, wrap_content(title, body, route, eyebrow=meta["eyebrow"], subtitle=meta["subtitle"], layout_class="production-case-layout"))
+
+
+CASE_SUMMARIES = {
+    "/portfolio/ppc-advertising/": ("GSK Technologies · Folsom, PA", "A 3-week location-focused Google Ads campaign targeting high-intent managed IT keywords to drive local awareness and qualified enquiries.", "3 weeks · Paid search"),
+    "/portfolio/social-media-marketing/": ("Eye Spot Optician · New Delhi", "A 30-day social media rebuild combining product highlights, styling reels, interactive posts, and geo-targeted local ads.", "30 days · Social media"),
+}
+
+
+def case_category_page(old, route):
+    title = old_h1(old)
+    frag = parse(old_body(old, route))
+    cards = []
+    for art_node in frag.select("article.pxl-item--archive"):
+        link = art_node.select_one(".pxl-item--title a[href]")
+        if not link:
+            continue
+        href = link["href"]
+        card_title = text(link)
+        eyebrow, summary, timeline = CASE_SUMMARIES.get(href, ("CASE STUDY", text(art_node.select_one(".pxl-item--excerpt")), ""))
+        img = art_html(artwork(href))
+        cards.append(
+            f'<article class="web-project"><div class="web-project-media">{img}</div>'
+            f'<div class="web-project-text"><p class="mono accent">{escape(eyebrow)}</p>'
+            f'<h3>{escape(card_title)}</h3><p>{escape(summary)}</p>'
+            f'<p class="mono">{escape(timeline)}</p>'
+            f'<a class="store-link" href="{escape(href)}">Read case study <span aria-hidden="true">&rarr;</span></a></div></article>'
+        )
+    grid = (
+        '<div class="web-projects production-case-grid">' + "".join(cards) + '</div>'
+        '<div class="actions" style="margin-top:32px"><a class="lm-btn secondary" href="/case-studies/">View all work &rarr;</a>'
+        f'<a class="lm-btn primary" href="{CONTACT}">Request a free consultation &rarr;</a></div>'
+    )
+    return document(route, old, wrap_content(title, grid, route, eyebrow="CASE CATEGORY", subtitle=f"Published client engagements filed under {title}.", layout_class="production-case-layout"))
+
+
+def sitemap_page(old, route):
+    groups = [
+        ("Main pages", []),
+        ("Services", []),
+        ("Case studies", []),
+        ("Insights & categories", []),
+        ("Legal", []),
+    ]
+    legal_routes = {"/privacy-cookie-policy/", "/terms-of-service/", "/refund-cancellation-policy/"}
+    for r, row in PAGES.items():
+        if r == route:
+            continue
+        ct = row["content_type"]
+        raw_label = text(archived(r).title) or r
+        label = "Consultation Request" if r == "/google-form-contact/" else re.sub(r"\s*[-|]\s*Logarithm\s*Media.*$", "", raw_label)
+        if r in legal_routes:
+            groups[4][1].append((r, label))
+        elif ct in ("service_detail",) or r in ("/services-2/", "/digital-marketing/", "/web-development/", "/web-development-landing-uae/", "/ecommerce-webdesign/"):
+            groups[1][1].append((r, label))
+        elif ct in ("case_study", "case_study_index", "case_category_archive"):
+            groups[2][1].append((r, label))
+        elif ct in ("blog_post", "category_archive", "category_archive_paged", "author_archive", "author_archive_paged"):
+            groups[3][1].append((r, label))
+        else:
+            groups[0][1].append((r, label))
+    cards = []
+    for idx, (name, items) in enumerate(groups, 1):
+        lis = "".join(f'<li><a href="{escape(r)}">{escape(lbl)}</a></li>' for r, lbl in items)
+        cards.append(
+            f'<section class="panel production-sitemap-card"><div class="production-sitemap-head">'
+            f'<p class="mono accent">0{idx} / {escape(name.upper())}</p>'
+            f'<span class="production-sitemap-count">{len(items)}</span></div>'
+            f'<h2>{escape(name)}</h2><ul>{lis}</ul></section>'
+        )
+    grid = '<div class="production-sitemap-grid">' + "".join(cards) + '</div>'
+    return document(route, old, wrap_content("Sitemap", grid, route, eyebrow="SITE DIRECTORY", subtitle="Browse every published page, service, case study, and insight on LogarithmMedia.", layout_class="production-sitemap-layout"))
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -843,13 +1207,18 @@ def build():
         elif route in ("/contact-us/","/google-form-contact/"):
             page = document(route,old,contact(old,route))
         elif route == "/sitemap.html":
-            body = '<ul>'+''.join(f'<li><a href="{r}">{escape(text(archived(r).title) or r)}</a></li>' for r in PAGES if r!=route)+'</ul>'
-            page = document(route,old,wrap_content("Sitemap",body,route))
+            page = sitemap_page(old, route)
         elif (source.startswith(("pages/","landingpages/")) and source.endswith("/index.html") and (DESIGN/source).is_file()):
             page = landing(old,route,source.rsplit("/",1)[0])
         elif route == "/ecommerce-webdesign/":
             page = landing(old,route,"landingpages/ecommerce-variant-hl")
             REPORT.append(("legacy_empty_page",route,"Used approved e-commerce landing design"))
+        elif route in LEGAL_SUBTITLES:
+            page = legal_page(old, route)
+        elif kind == "case_study":
+            page = case_study_page(old, route)
+        elif kind == "case_category_archive":
+            page = case_category_page(old, route)
         else:
             title = old_h1(old) or ("Digital Marketing" if route=="/digital-marketing/" else "Web Development")
             body = old_body(old,route)
