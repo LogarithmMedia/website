@@ -60,6 +60,7 @@
 .about-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.5rem)}
 .about-person{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.1rem,2vw,1.75rem);align-items:start;padding:clamp(1.4rem,2.6vw,2.25rem);border:1px solid var(--lab-line);border-radius:var(--lm-radius-card);background:var(--lab-card)}
 .about-avatar{display:grid;place-items:center;width:clamp(4.25rem,6vw,5.5rem);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,var(--lm-blue-2),var(--lm-blue) 55%,var(--lm-ink));color:#fff;font:800 clamp(1.2rem,1.8vw,1.6rem)/1 var(--lm-font);letter-spacing:.02em;box-shadow:0 0 0 4px var(--lab-card),0 0 0 5px color-mix(in srgb,var(--lm-blue-2) 45%,transparent)}
+.about-photo{display:block;object-fit:cover;background:var(--lab-card);padding:0}
 .about-person h3{font-size:clamp(1.3rem,1.8vw,1.6rem);margin:.25rem 0 .55rem}
 .about-tags{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
 .about-tags li{padding:.2rem .65rem;border-radius:var(--lm-radius-pill);background:var(--lm-blue-soft);color:var(--lm-ink);font:600 .75rem/1.5 var(--lm-font)}

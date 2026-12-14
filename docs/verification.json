@@ -11,10 +11,10 @@
     "shared_navigation": 68,
     "no_preview_ui": 68,
     "indexable": 67,
-    "asset": 2075,
+    "asset": 2076,
     "internal_link": 3521,
-    "image_alt": 708,
-    "current_media": 708,
+    "image_alt": 709,
+    "current_media": 709,
     "cross_page_anchor": 444,
     "local_anchor": 472,
     "legacy_metadata_image": 210,
@@ -41,8 +41,8 @@
     "portfolio_route_mapped": 5,
     "portfolio_unique_title": 5,
     "portfolio_archived_text": 75,
-    "portfolio_external_rel": 8,
-    "portfolio_external_link": 4,
+    "portfolio_external_rel": 10,
+    "portfolio_external_link": 5,
     "portfolio_contact_cta": 5,
     "portfolio_testimonial": 2,
     "portfolio_related": 5,
@@ -70,6 +70,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 10413,
+  "total": 10419,
   "failures": []
 }

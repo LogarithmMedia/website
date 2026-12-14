@@ -55,7 +55,12 @@ def source_file(path):
 def archived(path):
     if path in PORTFOLIO_NEW:
         return parse(portfolio_head(PORTFOLIO_NEW[path]))
-    return parse(source_file(path).read_bytes())
+    raw = source_file(path).read_bytes()
+    for old, new in ARCHIVE_FIXES.get(path, ()):
+        raw = raw.replace(old, new)
+    return parse(raw)
+# Owner-approved corrections to archived wording (GSK campaign ran for 4 weeks).
+ARCHIVE_FIXES = {"/portfolio/ppc-advertising/": ((b"Solving Time 3 Weeks", b"Solving Time 4 Weeks"), (b"<span>3 Weeks</span>", b"<span>4 Weeks</span>"), (b"Over three focused weeks", b"Over four focused weeks"))}
 def design_page(path):
     return parse((DESIGN / path / "index.html").read_bytes())
 def escape(value):

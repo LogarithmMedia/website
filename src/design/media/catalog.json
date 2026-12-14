@@ -6855,10 +6855,10 @@
       "collection": "LM-MEDIA-028",
       "service": "portfolio",
       "project": "eye-spot-optician",
-      "title": "Eye Spot Optician — project card",
+      "title": "Eye Spot Optician — Instagram profile mockup",
       "variant": "A",
-      "description": "Branded placeholder card (client initials and service). No public website or profile for the client could be verified to capture.",
-      "alt": "Eye Spot Optician project card: social media marketing, New Delhi",
+      "description": "Desktop and mobile mockup of the @eye.spot.optician Instagram profile, built from its public posts.",
+      "alt": "Eye Spot Optician Instagram profile on desktop and mobile, showing branded eyewear posts",
       "format": "webp",
       "width": 1536,
       "height": 1024,
@@ -6867,9 +6867,11 @@
       "availability": "available",
       "production_ready": true,
       "path": "assets/portfolio/LM-MEDIA-PRT-002-A-eye-spot-optician-card.webp",
-      "bytes": 18478,
-      "sha256": "2e6ca38534084617f0ea5c0f450d46b5f4a551a257c4bba14244e9101c495d80",
-      "source_type": "generated placeholder card"
+      "bytes": 113106,
+      "sha256": "db4a2829ef2b52433c2d9a02729c7ff1acbcb8e140094d5f5d103ca1b0dd246e",
+      "source_type": "public profile capture",
+      "source_url": "https://www.instagram.com/eye.spot.optician/",
+      "captured": "2026-12-14"
     },
     {
       "id": "LM-MEDIA-PRT-003-A",
