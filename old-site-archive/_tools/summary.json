@@ -1,0 +1,55 @@
+{
+ "sitemap_files": 12,
+ "sitemap_urls": 77,
+ "pages": 85,
+ "in_sitemap": 77,
+ "media_downloaded": 156,
+ "media_refs": 159,
+ "media_mb": 8.3,
+ "redirects": 16,
+ "broken_edges": 0,
+ "broken_targets": [],
+ "orphans": [
+  "https://logarithmmedia.com/sitemap.html",
+  "https://logarithmmedia.com/google-form-contact/",
+  "https://logarithmmedia.com/ecommerce-webdesign/",
+  "https://logarithmmedia.com/pxl-template/sidebar-service/",
+  "https://logarithmmedia.com/pxl-template/sidebar-case/",
+  "https://logarithmmedia.com/pxl-template/header-3/",
+  "https://logarithmmedia.com/pxl-template/header-digital-marketing-agency-sticky/",
+  "https://logarithmmedia.com/pxl-template/header-digital-marketing-agency/",
+  "https://logarithmmedia.com/pxl-template/hidden-sidebar/",
+  "https://logarithmmedia.com/pxl-template/header-transparent/",
+  "https://logarithmmedia.com/pxl-template/header-lead-capture-sticky/",
+  "https://logarithmmedia.com/pxl-template/header-lead-capture-sticky-2/",
+  "https://logarithmmedia.com/pxl-template/header/",
+  "https://logarithmmedia.com/pxl-template/footer-lead-capture/",
+  "https://logarithmmedia.com/pxl-template/footer-digital-marketing-agency/",
+  "https://logarithmmedia.com/pxl-template/header-lead-capture/",
+  "https://logarithmmedia.com/pxl-template/footer/",
+  "https://logarithmmedia.com/case-category/advertisement/",
+  "https://logarithmmedia.com/case-category/smm/"
+ ],
+ "failed_pages": [],
+ "failed_media": [
+  "https://logarithmmedia.com/wp-content/uploads/2023/06/market-research.jpg",
+  "https://logarithmmedia.com/wp-content/uploads/2023/07/case-study-ppc.jpg"
+ ],
+ "verify": {
+  "sm_ok": 77,
+  "sm_missing": 0,
+  "img_total": 1934,
+  "img_missing": 0
+ },
+ "findings": {
+  "noindex": 0,
+  "nodesc": 55,
+  "dupt": 1,
+  "dupd": 0,
+  "noh1": 3,
+  "multih1": 64,
+  "canon_other": 16,
+  "nocanon": 4,
+  "noalt": 619
+ }
+}

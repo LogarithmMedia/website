@@ -1,0 +1,71 @@
+{
+  "slug": "gsk-technologies",
+  "route": "/portfolio/ppc-advertising/",
+  "archive_route": "/portfolio/ppc-advertising/",
+  "category": {"label": "Advertisement", "route": "/case-category/advertisement/"},
+  "client": "GSK Technologies",
+  "industry": "Device repair & IT services",
+  "sector": "technology",
+  "location": "Folsom, Pennsylvania, USA",
+  "timeline": "4 weeks",
+  "services": ["ppc"],
+  "type": "Case study",
+  "featured": true,
+  "order": 1,
+  "title": "PPC Advertising",
+  "headline": "How a geo-targeted Google Ads campaign drove local visibility and qualified enquiries for GSK Technologies.",
+  "outcome": "A location-focused Google Ads campaign for managed IT services that the client says brought in a steady stream of real business inquiries.",
+  "summary": [
+    "GSK Technologies is a computer, iPhone and device repair shop and small-business IT provider in Folsom, Pennsylvania, serving Delaware County.",
+    "LogarithmMedia planned, launched and optimised a location-focused Google Ads campaign to grow enquiries for its managed IT services."
+  ],
+  "challenge": [
+    {"lead": "For this project, GSK Technologies needed help improving their local brand awareness and walk-in traffic through a well-planned, location-focused PPC campaign."},
+    "At Logarithm Media Solutions, we believe every business deserves marketing strategies tailored to their strengths and market demands. GSK Technologies wanted to increase lead generation for their managed IT services through online channels but struggled with low visibility and inconsistent inquiry rates.",
+    "Most small and mid-sized tech companies miss out on digital leads because their campaigns don’t align with what decision-makers actually search for."
+  ],
+  "approach": [
+    "At Logarithm Media Solutions, we specialize in breaking down business performance by customer segments and product categories, helping brands identify where their marketing is working — and where it isn’t",
+    "We took charge, designing a results-focused PPC campaign targeting high-intent keywords for businesses searching IT support solutions locally. Over a 4-week period, we not only increased qualified inquiries but also built a reliable digital presence for their services.",
+    "Over four focused weeks, we designed, launched, and optimized a campaign that not only increased store visibility but also directly drove more customers through their doors.",
+    {"heading": "Campaign blueprint"},
+    "our campaign blueprint looked like this:",
+    {"list": ["Clear ad groups for different services", "Geo-targeted radius campaigns around the store location", "Special promotional ad sets for limited-time offers", "Retargeting display ads for website visitors"]},
+    "Every step was designed to lead customers from search to click to store visit with minimal friction.",
+    {"heading": "Strategy and rationale"},
+    "The strategy was simple: meet people where they’re searching and give them a reason to visit.",
+    "Most local businesses underestimate how effective geo-targeted, intent-driven campaigns can be. By focusing on customer intent, high-converting keywords, and engaging ad content, we ensured GSK Technologies stood out in a crowded online market and turned clicks into real-world customers.",
+    "Our strategy was built on the principle of solving real business pain points — with ads and landing pages centered around common issues like slow networks, data security, and remote work support.",
+    {"heading": "Logarithm Media Values"},
+    "At Logarithm Media Solutions, our work is driven by three simple values:",
+    {"list": ["We seize every opportunity to innovate and help our clients grow.", "We work as one collaborative, committed team, focused on results.", "We care about our clients, their customers, and the communities they serve."]}
+  ],
+  "deliverables": [
+    "Service-specific Google Ads ad groups",
+    "Geo-targeted radius campaigns",
+    "Promotional ad sets for limited-time offers",
+    "Retargeting display ads",
+    "Campaign landing page"
+  ],
+  "tools": {
+    "intro": "To deliver fast, reliable, and effective campaign results, we used:",
+    "items": ["Google Ads", "Google Analytics", "WordPress + Elementor for the landing page", "Canva for visuals and promotional banners", "Vimeo for hosting video content"]
+  },
+  "results": {
+    "items": [
+      "Our results proved yet again why smart, localized advertising delivers real, measurable business impact.",
+      "The result? More relevant clicks, more form fills, and qualified sales calls booked."
+    ],
+    "source": "As reported in the original GSK Technologies case study published on logarithmmedia.com. No campaign figures were published."
+  },
+  "testimonial": {
+    "quote": "Another excellent campaign from Logarithm Media Solutions! This lead generation campaign brought in a steady stream of real, actionable business inquiries — the kind of leads we’d been missing for months. Their team understood our business challenges and turned them into clear, effective marketing actions.",
+    "name": "GSK Technologies",
+    "role": "Folsom, PA USA"
+  },
+  "link": {"href": "https://gogsk.com/", "label": "Visit gogsk.com"},
+  "images": [
+    {"id": "LM-MEDIA-PRT-001-A", "caption": "GSK Technologies’ public website, gogsk.com, on desktop and mobile (captured December 2026). Shown for context: our work on this project was the Google Ads campaign."},
+    {"id": "LM-MEDIA-PRT-001-B", "caption": "The gogsk.com homepage on desktop."}
+  ]
+}

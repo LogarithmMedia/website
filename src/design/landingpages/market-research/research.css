@@ -1,0 +1,65 @@
+.market-research-page .lm-btn { transition-property: transform, box-shadow; }
+
+.research-example .web-list dd { overflow-wrap: anywhere; }
+
+.research-model { border: 1px solid var(--lab-line); background: var(--lab-page); }
+.research-inputs { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.research-inputs legend { margin-bottom: .85rem; padding: 0; font-weight: 700; }
+.research-slider + .research-slider { margin-top: .6rem; }
+
+.research-slider > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .2rem .75rem;
+}
+
+.research-slider span { color: var(--btn-link); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.research-slider input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--btn-link);
+  cursor: pointer;
+}
+
+.research-estimates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+  margin: .8rem 0 0;
+  padding-top: .95rem;
+  border-top: 1px solid var(--lab-line);
+}
+
+.research-estimates dt { color: var(--lab-muted); font-size: .875rem; line-height: 1.4; }
+
+.research-estimates dd {
+  margin: .2rem 0 0;
+  color: var(--btn-link);
+  font-size: clamp(1.3rem, 2.75vw, 2.15rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.research-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 950px) {
+  .market-research-page .research-examples { grid-template-columns: minmax(0, 1fr); }
+  .research-example { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; }
+}
+
+@media (max-width: 580px) {
+  .research-example { grid-template-columns: minmax(0, 1fr); }
+}

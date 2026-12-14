@@ -1,0 +1,6658 @@
+{
+  "guidance_version": "1.0.4",
+  "source": "https://github.com/GoogleChrome/modern-web-guidance",
+  "legacy_scan": {
+    "targets": [
+      "src",
+      "dist"
+    ],
+    "totalFindings": 6,
+    "guides": [
+      {
+        "guideId": "checkbox",
+        "retrieveCommand": "npx modern-web-guidance retrieve checkbox",
+        "count": 2,
+        "rules": [
+          {
+            "ruleId": "checkbox",
+            "summary": "Hiding native checkboxes with opacity: 0 or drawing replacement boxes on sibling label/span pseudo-elements should be modernized with native accent-color or appearance: none directly on <input type=\"checkbox\">.",
+            "verifierRubric": {
+              "keepWhen": [
+                "The CSS rule hides or strips a checkbox input (opacity: 0 or appearance: none on input[type=\"checkbox\"], .custom-checkbox, or .custom-control-input) to delegate box rendering to a sibling (+ label, ~ label, + span, ::before, ::after) rather than styling the <input> directly.",
+                "The CSS rule styles custom checkbox checkmark icons on sibling pseudo-elements (:checked + label::before / :checked + span::before) without using accent-color or direct input appearance: none."
+              ],
+              "dropWhen": [
+                "Modern custom checkboxes applying appearance: none directly on input[type=\"checkbox\"] (styling &::before / :indeterminate::before on the input itself with no fake sibling box).",
+                "Bare utility rules setting opacity: 0 or form resets stripping appearance across inputs with no sibling custom-box visual replacement.",
+                "Custom toggle-switch components (role=\"switch\", .switch, .toggle), star ratings, or CSS-only accordion/tab/disclosure hacks using :checked + label.",
+                "The stylesheet already defines standard accent-color property declarations or guards the rule inside @supports (accent-color: ...).",
+                "The selector is an accessible screen-reader utility class (.sr-only or .visually-hidden) that preserves keyboard accessibility and element geometry."
+              ]
+            },
+            "count": 2,
+            "findings": [
+              {
+                "file": "dist/assets/design/blocks/toggles.css",
+                "line": 13,
+                "message": "CSS rule styles custom checkmark icons on sibling pseudo-elements; modernize using accent-color or appearance: none directly on the checkbox input.",
+                "lineContent": ".lm-chip input:checked+span:before{content:\"✓\"}"
+              },
+              {
+                "file": "src/design/blocks/toggles.css",
+                "line": 13,
+                "message": "CSS rule styles custom checkmark icons on sibling pseudo-elements; modernize using accent-color or appearance: none directly on the checkbox input.",
+                "lineContent": ".lm-chip input:checked+span:before{content:\"✓\"}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "guideId": "dynamic-sibling-animations",
+        "retrieveCommand": "npx modern-web-guidance retrieve dynamic-sibling-animations",
+        "count": 4,
+        "rules": [
+          {
+            "ruleId": "dynamic-sibling-animations",
+            "summary": "Replace repetitive :nth-child(N) CSS rules that only set staggered animation-delay or transition-delay values with CSS sibling-index().",
+            "verifierRubric": {
+              "keepWhen": [
+                "A stylesheet defines 3 or more sequential :nth-child(1), :nth-child(2), :nth-child(3) rules on the same selector that only set staggered animation-delay or transition-delay values.",
+                "The repetitive :nth-child delay rules can be collapsed into a single rule using calc(sibling-index() * <step>)."
+              ],
+              "dropWhen": [
+                "The :nth-child rules set distinct per-child colors, positions, transforms, or custom properties (--i, --index) in addition to animation-delay.",
+                "The stylesheet already uses sibling-index() or wraps the rules in an @supports fallback."
+              ]
+            },
+            "count": 4,
+            "findings": [
+              {
+                "file": "dist/assets/design/pages/homepage-sections.css",
+                "line": 118,
+                "message": "Repetitive :nth-child(N) CSS rules set staggered animation-delay/transition-delay values; replace with a single rule using calc(sibling-index() * <step>).",
+                "lineContent": ".hs-graphic.hs-play .hs-chart i:nth-child(2){animation-delay:.12s}"
+              },
+              {
+                "file": "dist/assets/design/pages/homepage-sections.css",
+                "line": 124,
+                "message": "Repetitive :nth-child(N) CSS rules set staggered animation-delay/transition-delay values; replace with a single rule using calc(sibling-index() * <step>).",
+                "lineContent": ".hs-graphic.hs-play .hs-layout>*:nth-child(2){animation-delay:.2s}"
+              },
+              {
+                "file": "src/design/pages/homepage-sections.css",
+                "line": 118,
+                "message": "Repetitive :nth-child(N) CSS rules set staggered animation-delay/transition-delay values; replace with a single rule using calc(sibling-index() * <step>).",
+                "lineContent": ".hs-graphic.hs-play .hs-chart i:nth-child(2){animation-delay:.12s}"
+              },
+              {
+                "file": "src/design/pages/homepage-sections.css",
+                "line": 124,
+                "message": "Repetitive :nth-child(N) CSS rules set staggered animation-delay/transition-delay values; replace with a single rule using calc(sibling-index() * <step>).",
+                "lineContent": ".hs-graphic.hs-play .hs-layout>*:nth-child(2){animation-delay:.2s}"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "activeRuleCount": 52,
+    "activeGuideCount": 38,
+    "scannedFileCount": 231,
+    "note": "Checked 38 guides (52 deterministic rules; ~20% of the guidance corpus). Finding 6 items here only reflects deterministic legacy patterns; use 'search <topic>' for the rest of the catalog."
+  },
+  "legacy_findings_disposition": "Six source/build duplicate findings concern unused checkbox and staggered-animation design specimens. No generated page uses these components.",
+  "chromium": [
+    {
+      "route": "/why-every-small-business-needs-digital-marketing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-digital-marketing-generates-quality-leads-for-businesses/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/seo-vs-google-ads-which-one-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/website-design-mistakes-that-reduce-conversions/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/what-is-seo-and-how-it-helps-businesses-grow-organically/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/common-digital-marketing-mistakes-small-businesses-make/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/local-seo-how-small-businesses-can-rank-on-google-maps/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/why-a-professional-website-is-important-for-business-growth/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-a-professionally-designed-website-improves-your-digital-marketing-results/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/why-every-business-needs-a-professionally-built-website-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-digital-marketing-strategies-are-changing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/seo-agency-vs-in-house-seo-which-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/10-reasons-why-your-business-needs-an-seo-agency-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/the-future-of-digital-marketing-in-2026-what-businesses-should-expect/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/10-key-features-every-professional-business-website-must-have/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/online-ads-trends-every-business-should-watch-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/ppc-mistakes-to-avoid-and-best-practices-for-high-roi/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/top-ppc-trends-businesses-should-know-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-to-launch-a-successful-ppc-campaign-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-to-choose-the-best-type-of-online-ad-for-your-business-goals/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/complete-guide-to-types-of-online-ads-for-businesses-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/what-is-zero-click-seo-and-why-it-matters-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/zero-click-seo-strategy-how-to-win-search-visibility-even-without-clicks/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/zero-click-searches-challenges-and-new-seo-opportunities/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-to-increase-organic-traffic-to-your-website-in-2026-proven-strategies/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/12-effective-ways-to-drive-more-organic-traffic-to-your-website/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/beginners-guide-to-growing-organic-traffic-with-seo-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/digital-marketing-predictions-for-businesses-in-2026-what-to-prepare-for/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/how-an-seo-agency-unlocks-business-growth-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/about-us/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/contact-us/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/google-form-contact/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/refund-cancellation-policy/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/privacy-cookie-policy/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/terms-of-service/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/ecommerce-webdesign/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/web-development-landing-uae/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/services-2/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/case-studies/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/web-development/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/e-commerce/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/content-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/market-research/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/search-engine-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/pay-per-click-ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/search-engine-optimization-seo/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/web-design-development/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/portfolio/ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/portfolio/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/seo/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/uncategorized/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/website-design/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/uncategorized/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/category/uncategorized/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/case-category/advertisement/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/case-category/smm/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/author/admin/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/author/admin/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/author/admin/page/4/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/author/admin/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/sitemap.html",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    },
+    {
+      "route": "/service/email-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "viewport": 320,
+          "scrollWidth": 320,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 390,
+          "viewport": 390,
+          "scrollWidth": 390,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "scrollWidth": 768,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        },
+        {
+          "width": 1440,
+          "viewport": 1440,
+          "scrollWidth": 1440,
+          "overflow": [],
+          "missingAlt": 0,
+          "brokenImages": [],
+          "missingDimensions": 0
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "status": 200,
+      "darkTheme": "dark",
+      "darkViolations": [],
+      "violations": []
+    }
+  ],
+  "firefox_webkit": [
+    {
+      "engine": "firefox",
+      "route": "/why-every-small-business-needs-digital-marketing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-digital-marketing-generates-quality-leads-for-businesses/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/seo-vs-google-ads-which-one-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/website-design-mistakes-that-reduce-conversions/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/what-is-seo-and-how-it-helps-businesses-grow-organically/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/common-digital-marketing-mistakes-small-businesses-make/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/local-seo-how-small-businesses-can-rank-on-google-maps/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/why-a-professional-website-is-important-for-business-growth/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-digital-marketing-strategies-are-changing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-a-professionally-designed-website-improves-your-digital-marketing-results/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/why-every-business-needs-a-professionally-built-website-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/seo-agency-vs-in-house-seo-which-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/10-reasons-why-your-business-needs-an-seo-agency-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/the-future-of-digital-marketing-in-2026-what-businesses-should-expect/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/10-key-features-every-professional-business-website-must-have/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/online-ads-trends-every-business-should-watch-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/ppc-mistakes-to-avoid-and-best-practices-for-high-roi/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/top-ppc-trends-businesses-should-know-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-to-launch-a-successful-ppc-campaign-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-to-choose-the-best-type-of-online-ad-for-your-business-goals/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/complete-guide-to-types-of-online-ads-for-businesses-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/what-is-zero-click-seo-and-why-it-matters-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/zero-click-seo-strategy-how-to-win-search-visibility-even-without-clicks/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/zero-click-searches-challenges-and-new-seo-opportunities/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-to-increase-organic-traffic-to-your-website-in-2026-proven-strategies/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/12-effective-ways-to-drive-more-organic-traffic-to-your-website/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/beginners-guide-to-growing-organic-traffic-with-seo-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/digital-marketing-predictions-for-businesses-in-2026-what-to-prepare-for/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/how-an-seo-agency-unlocks-business-growth-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/about-us/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/contact-us/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/google-form-contact/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/privacy-cookie-policy/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/refund-cancellation-policy/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/terms-of-service/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/services-2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/ecommerce-webdesign/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/web-development-landing-uae/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/case-studies/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/web-development/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/content-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/e-commerce/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/email-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/market-research/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/pay-per-click-ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/search-engine-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/search-engine-optimization-seo/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/web-design-development/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/service/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/portfolio/ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/portfolio/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/seo/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/uncategorized/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/website-design/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/uncategorized/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/category/uncategorized/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/case-category/advertisement/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/case-category/smm/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/author/admin/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/author/admin/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/author/admin/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/author/admin/page/4/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "route": "/sitemap.html",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/why-every-small-business-needs-digital-marketing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-digital-marketing-generates-quality-leads-for-businesses/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/seo-vs-google-ads-which-one-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/website-design-mistakes-that-reduce-conversions/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/what-is-seo-and-how-it-helps-businesses-grow-organically/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/common-digital-marketing-mistakes-small-businesses-make/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/local-seo-how-small-businesses-can-rank-on-google-maps/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-digital-marketing-strategies-are-changing-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-a-professionally-designed-website-improves-your-digital-marketing-results/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/why-a-professional-website-is-important-for-business-growth/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/seo-agency-vs-in-house-seo-which-is-better-for-your-business/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/why-every-business-needs-a-professionally-built-website-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/10-key-features-every-professional-business-website-must-have/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/10-reasons-why-your-business-needs-an-seo-agency-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/the-future-of-digital-marketing-in-2026-what-businesses-should-expect/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/online-ads-trends-every-business-should-watch-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/ppc-mistakes-to-avoid-and-best-practices-for-high-roi/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/top-ppc-trends-businesses-should-know-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-to-launch-a-successful-ppc-campaign-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-to-choose-the-best-type-of-online-ad-for-your-business-goals/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/complete-guide-to-types-of-online-ads-for-businesses-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/what-is-zero-click-seo-and-why-it-matters-for-your-business-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/zero-click-seo-strategy-how-to-win-search-visibility-even-without-clicks/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/zero-click-searches-challenges-and-new-seo-opportunities/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-to-increase-organic-traffic-to-your-website-in-2026-proven-strategies/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/12-effective-ways-to-drive-more-organic-traffic-to-your-website/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/beginners-guide-to-growing-organic-traffic-with-seo-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/digital-marketing-predictions-for-businesses-in-2026-what-to-prepare-for/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/how-an-seo-agency-unlocks-business-growth-in-2026/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/contact-us/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/google-form-contact/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/about-us/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/refund-cancellation-policy/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/terms-of-service/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/privacy-cookie-policy/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/web-development-landing-uae/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/services-2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/ecommerce-webdesign/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/case-studies/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/web-development/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/e-commerce/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/content-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/email-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/market-research/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/search-engine-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/web-design-development/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/portfolio/ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/pay-per-click-ppc-advertising/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/digital-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/seo/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/portfolio/social-media-marketing/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/service/search-engine-optimization-seo/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/website-design/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/uncategorized/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/uncategorized/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/category/uncategorized/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/case-category/advertisement/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/case-category/smm/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/author/admin/page/2/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/author/admin/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/author/admin/page/3/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/author/admin/page/4/",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "route": "/sitemap.html",
+      "views": [
+        {
+          "width": 320,
+          "scrollWidth": 320,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "h1": 1,
+          "brokenImages": []
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "h1": 1,
+          "brokenImages": []
+        }
+      ],
+      "status": 200,
+      "errors": []
+    }
+  ],
+  "interaction_checks": [
+    "skip link 390",
+    "keyboard menu 390",
+    "contact validation and media preferences 390",
+    "skip link 1440",
+    "keyboard menu 1440",
+    "contact validation and media preferences 1440",
+    "no-JavaScript mobile service and contact links"
+  ],
+  "limitations": [
+    "Automated axe WCAG 2/2.1 A/AA checks at 1440px, not a comprehensive human accessibility audit.",
+    "Local browser tests; external requests blocked during stable Chromium run.",
+    "Transient local image connection failure on email-marketing passed isolated retest.",
+    "No real-user Core Web Vitals or production SMTP delivery verified."
+  ]
+}

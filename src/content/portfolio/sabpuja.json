@@ -1,0 +1,42 @@
+{
+  "slug": "sabpuja",
+  "route": "/portfolio/sabpuja/",
+  "client": "Sabpuja",
+  "industry": "Puja essentials e-commerce",
+  "sector": "retail",
+  "location": "New Delhi, India",
+  "services": ["web", "ecommerce"],
+  "type": "Website project",
+  "featured": true,
+  "order": 3,
+  "title": "Sabpuja e-commerce website design and development",
+  "seo": {
+    "title": "Sabpuja E-commerce Website Design & Development | LogarithmMedia",
+    "description": "LogarithmMedia designed and built Sabpuja’s Shopify online store for puja essentials, complete puja kits and zodiac remedy kits, delivered across Delhi NCR."
+  },
+  "headline": "An online store for puja essentials and complete puja kits, designed and built by LogarithmMedia.",
+  "outcome": "A bilingual Shopify store for puja essentials, festival kits and zodiac remedy kits, designed and built by LogarithmMedia.",
+  "summary": [
+    "Sabpuja sells puja essentials, complete puja kits and astrology remedy kits online, with clear guidance for ritual preparation. It is based in New Delhi and delivers across Delhi NCR."
+  ],
+  "challenge": [
+    {"lead": "Sabpuja needed a professional online store that makes puja preparation simpler."},
+    "Customers had to be able to see clearly what each kit contains, browse by festival or zodiac sign, shop in English or Hindi and pay securely online."
+  ],
+  "approach": [
+    "LogarithmMedia designed and developed Sabpuja’s e-commerce website on Shopify.",
+    {"list": ["Organised the catalogue into puja kits, festival collections, 12 zodiac remedy kits and puja essentials", "Designed product pages around clear pricing, product details and shipping information", "Added an English and Hindi language choice across the storefront", "Built festival sections for occasions such as Navratri, Dussehra and Diwali, plus puja guides", "Set out Delhi NCR delivery terms and a prepaid checkout with UPI, cards, net banking and supported wallets"]}
+  ],
+  "deliverables": [
+    "E-commerce website design",
+    "Shopify store development",
+    "Collection and product page templates",
+    "English and Hindi storefront",
+    "Help, FAQ, shipping and returns pages"
+  ],
+  "link": {"href": "https://sabpuja.com/", "label": "Visit sabpuja.com"},
+  "images": [
+    {"id": "LM-MEDIA-PRT-005-A", "caption": "Sabpuja’s storefront home page on desktop and mobile (captured December 2026)."},
+    {"id": "LM-MEDIA-PRT-005-B", "caption": "A Sabpuja product page on desktop and mobile."}
+  ]
+}
