@@ -62,8 +62,12 @@ def verify_pages():
         for key,value in metadata(seo_expected).items():
             check(metadata(s).get(key)==value,"preserved_meta",(route,key))
         check(len(s.select("h1"))==1,"one_h1",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/cookie-consent.js"]'))==1,"cookie_consent_script",route)
         check(len(s.select(f'head script[src="{build.ASSETS}components/facebook-pixel.js"]'))==1,"facebook_pixel_script",route)
-        check(len(s.select(f'body > noscript img[src*="tr?id={build.FACEBOOK_PIXEL_ID}"]'))==1,"facebook_pixel_fallback",route)
+        check(build.FACEBOOK_PIXEL_ID in (OUT / "assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_pixel_id",route)
+        check(bool(s.select_one('#lm-cookie-banner .lm-cookie-accept')) and bool(s.select_one('#lm-cookie-banner .lm-cookie-reject')),"cookie_consent_choices",route)
+        check(bool(s.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"cookie_settings_control",route)
+        check(not s.select('noscript img[src*="facebook.com/tr"]'),"facebook_pixel_requires_consent",route)
         check(bool(s.select_one('meta[name="google-site-verification"]')),"search_console",route)
         old_schemas=schemas(seo_expected)
         new_schemas=schemas(s)
