@@ -24,7 +24,8 @@ def check(condition, key, detail=""):
     CHECKS[key]+=1
     if not condition: FAILURES.append((key,detail))
 def request(path, method="GET", body=b"", origin=None, extra=None):
-    environ={"PATH_INFO":path,"REQUEST_METHOD":method,"REMOTE_ADDR":"127.0.0.1","wsgi.input":io.BytesIO(body),"wsgi.url_scheme":"http","HTTP_HOST":"localhost","QUERY_STRING":"","CONTENT_TYPE":"application/x-www-form-urlencoded","CONTENT_LENGTH":str(len(body))}
+    parsed=urlsplit(path)
+    environ={"PATH_INFO":parsed.path,"REQUEST_METHOD":method,"REMOTE_ADDR":"127.0.0.1","wsgi.input":io.BytesIO(body),"wsgi.url_scheme":"http","HTTP_HOST":"localhost","QUERY_STRING":parsed.query,"CONTENT_TYPE":"application/x-www-form-urlencoded","CONTENT_LENGTH":str(len(body))}
     if origin: environ["HTTP_ORIGIN"]=origin
     if extra: environ.update(extra)
     result={}
@@ -62,6 +63,17 @@ def verify_pages():
         for key,value in metadata(seo_expected).items():
             check(metadata(s).get(key)==value,"preserved_meta",(route,key))
         check(len(s.select("h1"))==1,"one_h1",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/cookie-consent.js"]'))==1,"cookie_consent_script",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/facebook-pixel.js"]'))==1,"facebook_pixel_script",route)
+        check(build.FACEBOOK_PIXEL_ID in (OUT / "assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_pixel_id",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/google-tag-manager.js"]'))==1,"google_tag_manager_script",route)
+        check(build.GOOGLE_TAG_MANAGER_ID in (OUT / "assets/design/components/google-tag-manager.js").read_text(encoding="utf-8"),"google_tag_manager_id",route)
+        accept=s.select_one('#lm-cookie-banner .lm-cookie-accept')
+        reject=s.select_one('#lm-cookie-banner .lm-cookie-reject')
+        check(bool(accept and accept.get_text(strip=True)=="Accept cookies") and bool(reject and reject.get_text(strip=True)=="Reject cookies"),"cookie_consent_choices",route)
+        check(not re.search(r"meta pixel|google tag",s.select_one("#lm-cookie-banner").get_text(" ",strip=True),re.I),"cookie_prompt_vendor_neutral",route)
+        check(bool(s.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"cookie_settings_control",route)
+        check(not s.select('noscript img[src*="facebook.com/tr"]'),"facebook_pixel_requires_consent",route)
         check(bool(s.select_one('meta[name="google-site-verification"]')),"search_console",route)
         old_schemas=schemas(seo_expected)
         new_schemas=schemas(s)
@@ -126,8 +138,13 @@ def verify_pages():
     check(set(locations)=={build.BASE+p for p in build.PAGES},"sitemap_coverage")
     check(not any(OUT.glob("landingpages/**/index.html")),"no_preview_pages")
     check(request("/old-site-archive/routes.csv")["status"]==404,"archive_private")
+    verification=request("/google8157e478868f7227.html")
+    check(verification["status"]==200 and verification["body"].decode().strip()=="google-site-verification: google8157e478868f7227.html","google_site_verification_file")
     check(request("/missing-route/")["status"]==404,"unknown_route")
-    check(request("/healthz")["status"]==200,"health")
+    health=request("/healthz")
+    check(health["status"]==200,"health")
+    policy=health["headers"].get("Content-Security-Policy","")
+    check(all(origin in policy for origin in ("https://connect.facebook.net","https://www.facebook.com","https://www.googletagmanager.com","https://www.google-analytics.com")),"tracking_csp")
 
 def archived_case_text(old):
     """Every sentence of an archived case study: narrative, lists, process accordion and testimonial."""
@@ -223,7 +240,10 @@ def verify_contact():
         fields={"first_name":"Test","last_name":"Customer","email":"reply@example.com","phone":"1234","website":"https://example.com","message":"A test enquiry","company_url":""}
         body=urlencode(fields).encode()
         r=request("/api/contact","POST",body,"https://logarithmmedia.com")
-        check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/","contact_delivery")
+        check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/?lead=1","contact_delivery")
+        thankyou=soup(request("/contact-us/thank-you/?lead=1")["body"])
+        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')) and bool(thankyou.select_one('script[src="/assets/design/components/google-tag-manager.js"]')) and bool(thankyou.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"thankyou_consent")
+        check("fbq('track','Lead')" in (OUT/"assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_lead_event")
         check(len(TestRelay.messages)==1,"contact_single_delivery")
         if TestRelay.messages:
             recipient,data=TestRelay.messages[0]

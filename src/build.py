@@ -17,6 +17,9 @@ DESIGN = ROOT / "src/design"
 ARCHIVE = ROOT / "old-site-archive"
 OUT = ROOT / "dist"
 BASE = "https://logarithmmedia.com"
+FACEBOOK_PIXEL_ID = "1895993994621480"
+GOOGLE_TAG_MANAGER_ID = "GTM-544N2WZS"
+COOKIE_BANNER = (DESIGN / "components/cookie-consent-banner.html").read_text(encoding="utf-8")
 # Prefetch same-origin pages on hover/pointerdown (Speculation Rules API). Allowed by the CSP keyword
 # 'inline-speculation-rules'; browsers without support ignore the script type.
 SPECULATION_RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>'
@@ -157,10 +160,15 @@ def shared_footer():
     footer = design_page(source).select_one(".lm-site-footer")
     rewrite_assets(footer, source)
     footer.select_one("[data-copyright-year]").string = str(date.today().year)
+    footer.select_one(".lm-site-footer-bottom").append(parse('<button class="lm-cookie-settings" type="button" aria-controls="lm-cookie-banner">Cookie settings</button>').button)
     return str(footer)
 def metadata(old,route,design=None, *, has_faq=False):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
     head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>', SPECULATION_RULES]
+    head.append(f'<link rel="stylesheet" href="{ASSETS}components/cookie-consent.css">')
+    head.append(f'<script defer src="{ASSETS}components/cookie-consent.js"></script>')
+    head.append(f'<script defer src="{ASSETS}components/facebook-pixel.js"></script>')
+    head.append(f'<script defer src="{ASSETS}components/google-tag-manager.js"></script>')
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
     head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/favicon-48.png">')
@@ -219,7 +227,7 @@ def document(route,old,main,design=None,classes="lm-template production-page"):
             section.section["id"] = "contact-consultation"
         content.main.append(section)
         main = str(content)
-    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer()+contact_fab()+contact_dialog()+'</body></html>'
+    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'">'+COOKIE_BANNER+'<a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer()+contact_fab()+contact_dialog()+'</body></html>'
 def clean_archive(fragment, route):
     for node in fragment.select("script,style,link,iframe,form,button,object,embed,noscript,.comments-area,.pxl--author-info,.pxl--post-footer"):
         node.decompose()
@@ -1623,6 +1631,7 @@ def render_custom_doc(route, old, main, classes="lm-template production-page", *
         '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'
         + metadata(old, route, has_faq=has_faq)
         + '</head><body class="' + escape(classes) + '">'
+        + COOKIE_BANNER
         + '<a class="skip" href="#main">Skip to content</a>'
         + shared_header(route) + main + shared_footer() + contact_fab() + contact_dialog()
         + '</body></html>'
@@ -2203,6 +2212,9 @@ def build():
             if p.suffix == ".js":
                 dest.write_text(re.sub(r'(?:\.\./)+media/',ASSETS+"media/",p.read_text(encoding="utf-8")),encoding="utf-8")
             else: shutil.copyfile(p,dest)
+    cookie_markup=OUT/"assets/design/components/cookie-consent-banner.html"
+    cookie_markup.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(DESIGN/"components/cookie-consent-banner.html",cookie_markup)
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
     shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
     shutil.copyfile(ROOT/"src/sitemap.js",OUT/"assets/sitemap.js")
@@ -2255,6 +2267,7 @@ def build():
         ET.SubElement(entry,"loc").text = BASE+route
     ET.ElementTree(sitemap).write(OUT/"sitemap.xml",encoding="utf-8",xml_declaration=True)
     (OUT/"robots.txt").write_text("User-agent: *\nDisallow:\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
+    shutil.copyfile(ROOT/"src/google8157e478868f7227.html",OUT/"google8157e478868f7227.html")
     legacy_media()
     (OUT/"redirects.json").write_text(json.dumps(REDIRECTS,indent=2),encoding="utf-8")
     (ROOT/"docs/build-decisions.json").write_text(json.dumps(REPORT,ensure_ascii=False,indent=2),encoding="utf-8")
