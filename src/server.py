@@ -58,6 +58,19 @@ def response(start, status, body=b"", content_type="text/html; charset=utf-8", h
 def notice(start,status,title,message):
     body=f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{html.escape(title)}</title><link rel="stylesheet" href="/assets/design/tokens/tokens.css"><link rel="stylesheet" href="/assets/design/lab/shell.css"><link rel="stylesheet" href="/assets/design/lab/specimen.css"><main class="wrap section"><h1>{html.escape(title)}</h1><p>{html.escape(message)}</p><p><a href="/contact-us/#contact-form">Return to the contact form</a></p></main></html>'
     return response(start,status,body,headers=[("Cache-Control","no-store")])
+def thank_you(start):
+    banner=(PUBLIC/"assets/design/components/cookie-consent-banner.html").read_text(encoding="utf-8")
+    title="Thank you"
+    message="Your enquiry has been sent to our team."
+    body=(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+          f'<meta name="robots" content="noindex"><title>{title} - LogarithmMedia</title>'
+          '<link rel="stylesheet" href="/assets/design/tokens/tokens.css">'
+          '<link rel="stylesheet" href="/assets/design/components/cookie-consent.css">'
+          '<script defer src="/assets/design/components/cookie-consent.js"></script>'
+          '<script defer src="/assets/design/components/facebook-pixel.js"></script></head><body>'
+          + banner + f'<main class="wrap section"><h1>{title}</h1><p>{message}</p><p><a href="/contact-us/">Return to the contact page</a></p></main>'
+          + '</body></html>')
+    return response(start,"200 OK",body,headers=[("Cache-Control","no-store")])
 def limited(key):
     now=time.monotonic()
     with RATE_LOCK:
@@ -126,7 +139,7 @@ def contact(environ,start):
         send_email(fields)
     except (OSError,ValueError,KeyError,smtplib.SMTPException):
         return notice(start,"503 Service Unavailable","Your enquiry could not be sent","Please try again or email contact@logarithmmedia.com directly.")
-    return response(start,"303 See Other",headers=[("Location","/contact-us/thank-you/"),("Cache-Control","no-store")])
+    return response(start,"303 See Other",headers=[("Location","/contact-us/thank-you/?lead=1"),("Cache-Control","no-store")])
 def application(environ,start):
     path=environ.get("PATH_INFO","/")
     method=environ.get("REQUEST_METHOD","GET")
@@ -138,7 +151,7 @@ def application(environ,start):
             return response(start,"301 Moved Permanently",headers=[("Location","https://logarithmmedia.com"+quote(path,safe="/") + (("?"+environ["QUERY_STRING"]) if environ.get("QUERY_STRING") else ""))])
     if path=="/api/contact": return contact(environ,start)
     if method not in ("GET","HEAD"): return response(start,"405 Method Not Allowed","Method not allowed",headers=[("Allow","GET, HEAD")])
-    if path=="/contact-us/thank-you/": return notice(start,"200 OK","Thank you","Your enquiry has been sent to our team.")
+    if path=="/contact-us/thank-you/": return thank_you(start)
     redirect=REDIRECTS.get(path)
     if path.startswith("/pxl-template/"): redirect="/"
     if not redirect and not path.endswith("/"):

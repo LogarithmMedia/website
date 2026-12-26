@@ -59,6 +59,8 @@
     "portfolio_h1": 3,
     "shared_contact_form": 1,
     "contact_delivery": 1,
+    "thankyou_consent": 1,
+    "facebook_lead_event": 1,
     "contact_single_delivery": 1,
     "contact_fixed_recipient": 1,
     "contact_reply_to": 1,
@@ -77,6 +79,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 11103,
+  "total": 11105,
   "failures": []
 }

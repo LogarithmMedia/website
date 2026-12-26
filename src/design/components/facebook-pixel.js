@@ -16,6 +16,10 @@
     window.fbq('consent','grant');
     window.fbq('init','1895993994621480');
     window.fbq('track','PageView');
+    if (new URLSearchParams(location.search).get('lead') === '1') {
+      window.fbq('track','Lead');
+      history.replaceState(null,'',location.pathname);
+    }
   }
 
   function stopPixel() {

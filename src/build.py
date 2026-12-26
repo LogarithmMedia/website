@@ -18,11 +18,7 @@ ARCHIVE = ROOT / "old-site-archive"
 OUT = ROOT / "dist"
 BASE = "https://logarithmmedia.com"
 FACEBOOK_PIXEL_ID = "1895993994621480"
-COOKIE_BANNER = '''<section class="lm-cookie-banner" id="lm-cookie-banner" aria-labelledby="lm-cookie-title" hidden>
-  <div class="lm-cookie-copy"><p class="mono accent">YOUR PRIVACY</p><h2 id="lm-cookie-title">Choose your cookie settings</h2>
-    <p>We use optional analytics and marketing technologies, including Meta Pixel, to understand visits and improve advertising. You can change this choice at any time. Read our <a href="/privacy-cookie-policy/">Privacy &amp; Cookie Policy</a>.</p></div>
-  <div class="lm-cookie-actions"><button class="lm-cookie-reject" type="button">Reject optional</button><button class="lm-cookie-accept" type="button">Accept optional</button></div>
-</section>'''
+COOKIE_BANNER = (DESIGN / "components/cookie-consent-banner.html").read_text(encoding="utf-8")
 # Prefetch same-origin pages on hover/pointerdown (Speculation Rules API). Allowed by the CSP keyword
 # 'inline-speculation-rules'; browsers without support ignore the script type.
 SPECULATION_RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>'
@@ -2214,6 +2210,9 @@ def build():
             if p.suffix == ".js":
                 dest.write_text(re.sub(r'(?:\.\./)+media/',ASSETS+"media/",p.read_text(encoding="utf-8")),encoding="utf-8")
             else: shutil.copyfile(p,dest)
+    cookie_markup=OUT/"assets/design/components/cookie-consent-banner.html"
+    cookie_markup.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(DESIGN/"components/cookie-consent-banner.html",cookie_markup)
     shutil.copyfile(ROOT/"src/production.css",OUT/"assets/production.css")
     shutil.copyfile(ROOT/"src/contact.js",OUT/"assets/contact.js")
     shutil.copyfile(ROOT/"src/sitemap.js",OUT/"assets/sitemap.js")

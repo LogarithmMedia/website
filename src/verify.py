@@ -24,7 +24,8 @@ def check(condition, key, detail=""):
     CHECKS[key]+=1
     if not condition: FAILURES.append((key,detail))
 def request(path, method="GET", body=b"", origin=None, extra=None):
-    environ={"PATH_INFO":path,"REQUEST_METHOD":method,"REMOTE_ADDR":"127.0.0.1","wsgi.input":io.BytesIO(body),"wsgi.url_scheme":"http","HTTP_HOST":"localhost","QUERY_STRING":"","CONTENT_TYPE":"application/x-www-form-urlencoded","CONTENT_LENGTH":str(len(body))}
+    parsed=urlsplit(path)
+    environ={"PATH_INFO":parsed.path,"REQUEST_METHOD":method,"REMOTE_ADDR":"127.0.0.1","wsgi.input":io.BytesIO(body),"wsgi.url_scheme":"http","HTTP_HOST":"localhost","QUERY_STRING":parsed.query,"CONTENT_TYPE":"application/x-www-form-urlencoded","CONTENT_LENGTH":str(len(body))}
     if origin: environ["HTTP_ORIGIN"]=origin
     if extra: environ.update(extra)
     result={}
@@ -232,7 +233,10 @@ def verify_contact():
         fields={"first_name":"Test","last_name":"Customer","email":"reply@example.com","phone":"1234","website":"https://example.com","message":"A test enquiry","company_url":""}
         body=urlencode(fields).encode()
         r=request("/api/contact","POST",body,"https://logarithmmedia.com")
-        check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/","contact_delivery")
+        check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/?lead=1","contact_delivery")
+        thankyou=soup(request("/contact-us/thank-you/?lead=1")["body"])
+        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')),"thankyou_consent")
+        check("fbq('track','Lead')" in (OUT/"assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_lead_event")
         check(len(TestRelay.messages)==1,"contact_single_delivery")
         if TestRelay.messages:
             recipient,data=TestRelay.messages[0]
