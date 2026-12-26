@@ -31,11 +31,11 @@ ALLOWED_ORIGINS.update(x.strip() for x in os.getenv("SITE_ALLOWED_ORIGINS","").s
 # Google Fonts; inline style attributes are still used by generated pages, so style-src keeps 'unsafe-inline'.
 CSP = "; ".join((
     "default-src 'self'",
-    "script-src 'self' 'inline-speculation-rules'",
+    "script-src 'self' 'inline-speculation-rules' https://connect.facebook.net https://www.googletagmanager.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data:",
-    "connect-src 'self'",
+    "img-src 'self' data: https://www.facebook.com https://www.google-analytics.com https://region1.google-analytics.com",
+    "connect-src 'self' https://connect.facebook.net https://www.facebook.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com",
     "form-action 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -58,6 +58,24 @@ def response(start, status, body=b"", content_type="text/html; charset=utf-8", h
 def notice(start,status,title,message):
     body=f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{html.escape(title)}</title><link rel="stylesheet" href="/assets/design/tokens/tokens.css"><link rel="stylesheet" href="/assets/design/lab/shell.css"><link rel="stylesheet" href="/assets/design/lab/specimen.css"><main class="wrap section"><h1>{html.escape(title)}</h1><p>{html.escape(message)}</p><p><a href="/contact-us/#contact-form">Return to the contact form</a></p></main></html>'
     return response(start,status,body,headers=[("Cache-Control","no-store")])
+def thank_you(start):
+    banner=(PUBLIC/"assets/design/components/cookie-consent-banner.html").read_text(encoding="utf-8")
+    title="Thank you"
+    message="Your enquiry has been sent to our team."
+    body=(f'<!doctype html><html lang="en-IN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+          f'<meta name="robots" content="noindex"><title>{title} - LogarithmMedia</title>'
+          '<script defer src="/assets/theme.js"></script>'
+          '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">'
+          '<link rel="stylesheet" href="/assets/design/tokens/tokens.css">'
+          '<link rel="stylesheet" href="/assets/production.css">'
+          '<link rel="stylesheet" href="/assets/design/components/cookie-consent.css">'
+          '<script defer src="/assets/design/components/cookie-consent.js"></script>'
+          '<script defer src="/assets/design/components/facebook-pixel.js"></script>'
+          '<script defer src="/assets/design/components/google-tag-manager.js"></script></head><body class="lm-cookie-thank-you">'
+          + banner + f'<main><h1>{title}</h1><p>{message}</p><p><a href="/contact-us/">Return to the contact page</a></p><button class="lm-cookie-settings" type="button" aria-controls="lm-cookie-banner">Cookie settings</button></main>'
+          + '</body></html>')
+    return response(start,"200 OK",body,headers=[("Cache-Control","no-store")])
 def limited(key):
     now=time.monotonic()
     with RATE_LOCK:
@@ -126,7 +144,7 @@ def contact(environ,start):
         send_email(fields)
     except (OSError,ValueError,KeyError,smtplib.SMTPException):
         return notice(start,"503 Service Unavailable","Your enquiry could not be sent","Please try again or email contact@logarithmmedia.com directly.")
-    return response(start,"303 See Other",headers=[("Location","/contact-us/thank-you/"),("Cache-Control","no-store")])
+    return response(start,"303 See Other",headers=[("Location","/contact-us/thank-you/?lead=1"),("Cache-Control","no-store")])
 def application(environ,start):
     path=environ.get("PATH_INFO","/")
     method=environ.get("REQUEST_METHOD","GET")
@@ -138,7 +156,7 @@ def application(environ,start):
             return response(start,"301 Moved Permanently",headers=[("Location","https://logarithmmedia.com"+quote(path,safe="/") + (("?"+environ["QUERY_STRING"]) if environ.get("QUERY_STRING") else ""))])
     if path=="/api/contact": return contact(environ,start)
     if method not in ("GET","HEAD"): return response(start,"405 Method Not Allowed","Method not allowed",headers=[("Allow","GET, HEAD")])
-    if path=="/contact-us/thank-you/": return notice(start,"200 OK","Thank you","Your enquiry has been sent to our team.")
+    if path=="/contact-us/thank-you/": return thank_you(start)
     redirect=REDIRECTS.get(path)
     if path.startswith("/pxl-template/"): redirect="/"
     if not redirect and not path.endswith("/"):
