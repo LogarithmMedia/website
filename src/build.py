@@ -17,6 +17,8 @@ DESIGN = ROOT / "src/design"
 ARCHIVE = ROOT / "old-site-archive"
 OUT = ROOT / "dist"
 BASE = "https://logarithmmedia.com"
+FACEBOOK_PIXEL_ID = "1895993994621480"
+FACEBOOK_PIXEL_FALLBACK = f'<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={FACEBOOK_PIXEL_ID}&amp;ev=PageView&amp;noscript=1" alt=""></noscript>'
 # Prefetch same-origin pages on hover/pointerdown (Speculation Rules API). Allowed by the CSP keyword
 # 'inline-speculation-rules'; browsers without support ignore the script type.
 SPECULATION_RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>'
@@ -161,6 +163,7 @@ def shared_footer():
 def metadata(old,route,design=None, *, has_faq=False):
     # Archive tags have precedence. Design head styles and scripts are retained separately.
     head = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="color-scheme" content="light dark">', '<script src="/assets/theme.js"></script>', SPECULATION_RULES]
+    head.append(f'<script defer src="{ASSETS}components/facebook-pixel.js"></script>')
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
     head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/favicon-48.png">')
@@ -219,7 +222,7 @@ def document(route,old,main,design=None,classes="lm-template production-page"):
             section.section["id"] = "contact-consultation"
         content.main.append(section)
         main = str(content)
-    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'"><a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer()+contact_fab()+contact_dialog()+'</body></html>'
+    return '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'+metadata(old,route,design)+'</head><body class="'+escape(classes)+'">'+FACEBOOK_PIXEL_FALLBACK+'<a class="skip" href="#main">Skip to content</a>'+shared_header(route)+main+shared_footer()+contact_fab()+contact_dialog()+'</body></html>'
 def clean_archive(fragment, route):
     for node in fragment.select("script,style,link,iframe,form,button,object,embed,noscript,.comments-area,.pxl--author-info,.pxl--post-footer"):
         node.decompose()
@@ -1623,6 +1626,7 @@ def render_custom_doc(route, old, main, classes="lm-template production-page", *
         '<!doctype html>\n<html lang="en-IN" data-theme="light"><head>'
         + metadata(old, route, has_faq=has_faq)
         + '</head><body class="' + escape(classes) + '">'
+        + FACEBOOK_PIXEL_FALLBACK
         + '<a class="skip" href="#main">Skip to content</a>'
         + shared_header(route) + main + shared_footer() + contact_fab() + contact_dialog()
         + '</body></html>'

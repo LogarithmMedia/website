@@ -31,11 +31,11 @@ ALLOWED_ORIGINS.update(x.strip() for x in os.getenv("SITE_ALLOWED_ORIGINS","").s
 # Google Fonts; inline style attributes are still used by generated pages, so style-src keeps 'unsafe-inline'.
 CSP = "; ".join((
     "default-src 'self'",
-    "script-src 'self' 'inline-speculation-rules'",
+    "script-src 'self' 'inline-speculation-rules' https://connect.facebook.net",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data:",
-    "connect-src 'self'",
+    "img-src 'self' data: https://www.facebook.com",
+    "connect-src 'self' https://connect.facebook.net https://www.facebook.com",
     "form-action 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

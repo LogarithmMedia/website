@@ -62,6 +62,8 @@ def verify_pages():
         for key,value in metadata(seo_expected).items():
             check(metadata(s).get(key)==value,"preserved_meta",(route,key))
         check(len(s.select("h1"))==1,"one_h1",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/facebook-pixel.js"]'))==1,"facebook_pixel_script",route)
+        check(len(s.select(f'body > noscript img[src*="tr?id={build.FACEBOOK_PIXEL_ID}"]'))==1,"facebook_pixel_fallback",route)
         check(bool(s.select_one('meta[name="google-site-verification"]')),"search_console",route)
         old_schemas=schemas(seo_expected)
         new_schemas=schemas(s)
@@ -127,7 +129,10 @@ def verify_pages():
     check(not any(OUT.glob("landingpages/**/index.html")),"no_preview_pages")
     check(request("/old-site-archive/routes.csv")["status"]==404,"archive_private")
     check(request("/missing-route/")["status"]==404,"unknown_route")
-    check(request("/healthz")["status"]==200,"health")
+    health=request("/healthz")
+    check(health["status"]==200,"health")
+    policy=health["headers"].get("Content-Security-Policy","")
+    check("https://connect.facebook.net" in policy and "https://www.facebook.com" in policy,"facebook_pixel_csp")
 
 def archived_case_text(old):
     """Every sentence of an archived case study: narrative, lists, process accordion and testimonial."""

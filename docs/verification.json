@@ -5,13 +5,15 @@
     "canonical": 68,
     "preserved_meta": 1071,
     "one_h1": 68,
+    "facebook_pixel_script": 68,
+    "facebook_pixel_fallback": 68,
     "search_console": 68,
     "schema_present": 68,
     "preserved_schema": 67,
     "shared_navigation": 68,
     "no_preview_ui": 68,
     "indexable": 67,
-    "asset": 2077,
+    "asset": 2145,
     "internal_link": 3521,
     "image_alt": 710,
     "current_media": 710,
@@ -32,6 +34,7 @@
     "archive_private": 1,
     "unknown_route": 1,
     "health": 1,
+    "facebook_pixel_csp": 1,
     "portfolio_projects": 1,
     "portfolio_hub_cards": 1,
     "portfolio_hub_all_visible_without_js": 1,
@@ -70,6 +73,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 10422,
+  "total": 10627,
   "failures": []
 }
