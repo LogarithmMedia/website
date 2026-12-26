@@ -240,7 +240,7 @@ def verify_contact():
         r=request("/api/contact","POST",body,"https://logarithmmedia.com")
         check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/?lead=1","contact_delivery")
         thankyou=soup(request("/contact-us/thank-you/?lead=1")["body"])
-        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')),"thankyou_consent")
+        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')) and bool(thankyou.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"thankyou_consent")
         check("fbq('track','Lead')" in (OUT/"assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_lead_event")
         check(len(TestRelay.messages)==1,"contact_single_delivery")
         if TestRelay.messages:

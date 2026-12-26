@@ -62,13 +62,17 @@ def thank_you(start):
     banner=(PUBLIC/"assets/design/components/cookie-consent-banner.html").read_text(encoding="utf-8")
     title="Thank you"
     message="Your enquiry has been sent to our team."
-    body=(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    body=(f'<!doctype html><html lang="en-IN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
           f'<meta name="robots" content="noindex"><title>{title} - LogarithmMedia</title>'
+          '<script defer src="/assets/theme.js"></script>'
+          '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">'
           '<link rel="stylesheet" href="/assets/design/tokens/tokens.css">'
+          '<link rel="stylesheet" href="/assets/production.css">'
           '<link rel="stylesheet" href="/assets/design/components/cookie-consent.css">'
           '<script defer src="/assets/design/components/cookie-consent.js"></script>'
-          '<script defer src="/assets/design/components/facebook-pixel.js"></script></head><body>'
-          + banner + f'<main class="wrap section"><h1>{title}</h1><p>{message}</p><p><a href="/contact-us/">Return to the contact page</a></p></main>'
+          '<script defer src="/assets/design/components/facebook-pixel.js"></script></head><body class="lm-cookie-thank-you">'
+          + banner + f'<main><h1>{title}</h1><p>{message}</p><p><a href="/contact-us/">Return to the contact page</a></p><button class="lm-cookie-settings" type="button" aria-controls="lm-cookie-banner">Cookie settings</button></main>'
           + '</body></html>')
     return response(start,"200 OK",body,headers=[("Cache-Control","no-store")])
 def limited(key):

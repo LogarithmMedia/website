@@ -14,8 +14,12 @@
   border-radius:1rem;
   background:var(--lm-white);
   color:var(--lm-ink);
+  font-family:var(--lm-font);
   box-shadow:0 16px 48px rgb(10 19 32 / 22%);
 }
+.lm-cookie-thank-you{min-height:100vh;margin:0;background:var(--lm-bg);color:var(--lm-ink);font-family:var(--lm-font)}
+.lm-cookie-thank-you main{width:min(calc(100% - 2rem),50rem);margin:clamp(5rem,18vh,10rem) auto 4rem}
+html[data-theme="dark"] .lm-cookie-thank-you{background:var(--lm-ink);color:var(--lm-white)}
 .lm-cookie-copy{max-width:44rem}
 .lm-cookie-copy .mono{margin:0 0 .35rem;color:var(--lm-blue);font:500 .7rem/1.4 var(--lm-mono);letter-spacing:.08em}
 .lm-cookie-copy h2{margin:0;font-size:1.1rem;line-height:1.35}
