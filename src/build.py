@@ -18,6 +18,7 @@ ARCHIVE = ROOT / "old-site-archive"
 OUT = ROOT / "dist"
 BASE = "https://logarithmmedia.com"
 FACEBOOK_PIXEL_ID = "1895993994621480"
+GOOGLE_TAG_MANAGER_ID = "GTM-544N2WZS"
 COOKIE_BANNER = (DESIGN / "components/cookie-consent-banner.html").read_text(encoding="utf-8")
 # Prefetch same-origin pages on hover/pointerdown (Speculation Rules API). Allowed by the CSP keyword
 # 'inline-speculation-rules'; browsers without support ignore the script type.
@@ -167,6 +168,7 @@ def metadata(old,route,design=None, *, has_faq=False):
     head.append(f'<link rel="stylesheet" href="{ASSETS}components/cookie-consent.css">')
     head.append(f'<script defer src="{ASSETS}components/cookie-consent.js"></script>')
     head.append(f'<script defer src="{ASSETS}components/facebook-pixel.js"></script>')
+    head.append(f'<script defer src="{ASSETS}components/google-tag-manager.js"></script>')
     head.append(f'<title>{escape(text(old.title) or "LogarithmMedia Sitemap")}</title>')
     head.append(f'<link rel="canonical" href="{BASE}{route}">')
     head.append(f'<link rel="icon" type="image/png" href="{ASSETS}media/assets/brand/favicon-48.png">')

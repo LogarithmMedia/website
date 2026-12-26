@@ -17,6 +17,7 @@
     window.fbq('init','1895993994621480');
     window.fbq('track','PageView');
     if (new URLSearchParams(location.search).get('lead') === '1') {
+      window.__lmLeadConversion = true;
       window.fbq('track','Lead');
       history.replaceState(null,'',location.pathname);
     }

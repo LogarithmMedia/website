@@ -66,6 +66,8 @@ def verify_pages():
         check(len(s.select(f'head script[src="{build.ASSETS}components/cookie-consent.js"]'))==1,"cookie_consent_script",route)
         check(len(s.select(f'head script[src="{build.ASSETS}components/facebook-pixel.js"]'))==1,"facebook_pixel_script",route)
         check(build.FACEBOOK_PIXEL_ID in (OUT / "assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_pixel_id",route)
+        check(len(s.select(f'head script[src="{build.ASSETS}components/google-tag-manager.js"]'))==1,"google_tag_manager_script",route)
+        check(build.GOOGLE_TAG_MANAGER_ID in (OUT / "assets/design/components/google-tag-manager.js").read_text(encoding="utf-8"),"google_tag_manager_id",route)
         accept=s.select_one('#lm-cookie-banner .lm-cookie-accept')
         reject=s.select_one('#lm-cookie-banner .lm-cookie-reject')
         check(bool(accept and accept.get_text(strip=True)=="Accept cookies") and bool(reject and reject.get_text(strip=True)=="Reject cookies"),"cookie_consent_choices",route)
@@ -142,7 +144,7 @@ def verify_pages():
     health=request("/healthz")
     check(health["status"]==200,"health")
     policy=health["headers"].get("Content-Security-Policy","")
-    check("https://connect.facebook.net" in policy and "https://www.facebook.com" in policy,"facebook_pixel_csp")
+    check(all(origin in policy for origin in ("https://connect.facebook.net","https://www.facebook.com","https://www.googletagmanager.com","https://www.google-analytics.com")),"tracking_csp")
 
 def archived_case_text(old):
     """Every sentence of an archived case study: narrative, lists, process accordion and testimonial."""
@@ -240,7 +242,7 @@ def verify_contact():
         r=request("/api/contact","POST",body,"https://logarithmmedia.com")
         check(r["status"]==303 and r["headers"]["Location"]=="/contact-us/thank-you/?lead=1","contact_delivery")
         thankyou=soup(request("/contact-us/thank-you/?lead=1")["body"])
-        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')) and bool(thankyou.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"thankyou_consent")
+        check(bool(thankyou.select_one("#lm-cookie-banner .lm-cookie-accept")) and bool(thankyou.select_one('script[src="/assets/design/components/facebook-pixel.js"]')) and bool(thankyou.select_one('script[src="/assets/design/components/google-tag-manager.js"]')) and bool(thankyou.select_one('.lm-cookie-settings[aria-controls="lm-cookie-banner"]')),"thankyou_consent")
         check("fbq('track','Lead')" in (OUT/"assets/design/components/facebook-pixel.js").read_text(encoding="utf-8"),"facebook_lead_event")
         check(len(TestRelay.messages)==1,"contact_single_delivery")
         if TestRelay.messages:

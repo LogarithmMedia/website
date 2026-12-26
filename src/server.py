@@ -31,11 +31,11 @@ ALLOWED_ORIGINS.update(x.strip() for x in os.getenv("SITE_ALLOWED_ORIGINS","").s
 # Google Fonts; inline style attributes are still used by generated pages, so style-src keeps 'unsafe-inline'.
 CSP = "; ".join((
     "default-src 'self'",
-    "script-src 'self' 'inline-speculation-rules' https://connect.facebook.net",
+    "script-src 'self' 'inline-speculation-rules' https://connect.facebook.net https://www.googletagmanager.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: https://www.facebook.com",
-    "connect-src 'self' https://connect.facebook.net https://www.facebook.com",
+    "img-src 'self' data: https://www.facebook.com https://www.google-analytics.com https://region1.google-analytics.com",
+    "connect-src 'self' https://connect.facebook.net https://www.facebook.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com",
     "form-action 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -71,7 +71,8 @@ def thank_you(start):
           '<link rel="stylesheet" href="/assets/production.css">'
           '<link rel="stylesheet" href="/assets/design/components/cookie-consent.css">'
           '<script defer src="/assets/design/components/cookie-consent.js"></script>'
-          '<script defer src="/assets/design/components/facebook-pixel.js"></script></head><body class="lm-cookie-thank-you">'
+          '<script defer src="/assets/design/components/facebook-pixel.js"></script>'
+          '<script defer src="/assets/design/components/google-tag-manager.js"></script></head><body class="lm-cookie-thank-you">'
           + banner + f'<main><h1>{title}</h1><p>{message}</p><p><a href="/contact-us/">Return to the contact page</a></p><button class="lm-cookie-settings" type="button" aria-controls="lm-cookie-banner">Cookie settings</button></main>'
           + '</body></html>')
     return response(start,"200 OK",body,headers=[("Cache-Control","no-store")])

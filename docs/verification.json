@@ -8,6 +8,8 @@
     "cookie_consent_script": 68,
     "facebook_pixel_script": 68,
     "facebook_pixel_id": 68,
+    "google_tag_manager_script": 68,
+    "google_tag_manager_id": 68,
     "cookie_consent_choices": 68,
     "cookie_prompt_vendor_neutral": 68,
     "cookie_settings_control": 68,
@@ -18,7 +20,7 @@
     "shared_navigation": 68,
     "no_preview_ui": 68,
     "indexable": 67,
-    "asset": 2281,
+    "asset": 2349,
     "internal_link": 3589,
     "image_alt": 710,
     "current_media": 710,
@@ -40,7 +42,7 @@
     "google_site_verification_file": 1,
     "unknown_route": 1,
     "health": 1,
-    "facebook_pixel_csp": 1,
+    "tracking_csp": 1,
     "portfolio_projects": 1,
     "portfolio_hub_cards": 1,
     "portfolio_hub_all_visible_without_js": 1,
@@ -81,6 +83,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 11174,
+  "total": 11378,
   "failures": []
 }
