@@ -9,6 +9,7 @@
     "facebook_pixel_script": 68,
     "facebook_pixel_id": 68,
     "cookie_consent_choices": 68,
+    "cookie_prompt_vendor_neutral": 68,
     "cookie_settings_control": 68,
     "facebook_pixel_requires_consent": 68,
     "search_console": 68,
@@ -36,6 +37,7 @@
     "sitemap_coverage": 1,
     "no_preview_pages": 1,
     "archive_private": 1,
+    "google_site_verification_file": 1,
     "unknown_route": 1,
     "health": 1,
     "facebook_pixel_csp": 1,
@@ -79,6 +81,6 @@
     "contact_failure_honest": 1,
     "contact_thank_you": 1
   },
-  "total": 11105,
+  "total": 11174,
   "failures": []
 }

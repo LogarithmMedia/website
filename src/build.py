@@ -2265,6 +2265,7 @@ def build():
         ET.SubElement(entry,"loc").text = BASE+route
     ET.ElementTree(sitemap).write(OUT/"sitemap.xml",encoding="utf-8",xml_declaration=True)
     (OUT/"robots.txt").write_text("User-agent: *\nDisallow:\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
+    shutil.copyfile(ROOT/"src/google8157e478868f7227.html",OUT/"google8157e478868f7227.html")
     legacy_media()
     (OUT/"redirects.json").write_text(json.dumps(REDIRECTS,indent=2),encoding="utf-8")
     (ROOT/"docs/build-decisions.json").write_text(json.dumps(REPORT,ensure_ascii=False,indent=2),encoding="utf-8")

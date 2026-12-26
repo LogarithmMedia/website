@@ -38,6 +38,7 @@
 .lm-cookie-settings{min-height:36px;padding:.45rem .7rem;border-color:var(--lm-line);font-size:.75rem}
 .lm-site-footer-bottom .lm-cookie-settings{margin-inline:auto}
 [data-theme="dark"] .lm-cookie-banner{border-color:var(--lm-ink-3);background:var(--lm-ink-2);color:var(--lm-white)}
+[data-theme="dark"] .lm-cookie-copy .mono{color:#8aa8ff}
 [data-theme="dark"] .lm-cookie-copy>p:last-child{color:#d1d8e4}
 [data-theme="dark"] .lm-cookie-copy a{color:#8aa8ff}
 [data-theme="dark"] .lm-cookie-actions .lm-cookie-reject,[data-theme="dark"] .lm-cookie-settings{border-color:#7a8596;background:var(--lm-ink-2);color:var(--lm-white)}
@@ -48,6 +49,7 @@
   .lm-cookie-actions button{padding:.65rem .4rem}
   .lm-site-footer-bottom .lm-cookie-settings{margin:0}
 }
+@media(min-width:721px) and (max-width:1200px){.lm-cookie-banner{bottom:5.5rem}}
 @media(forced-colors:active){
   .lm-cookie-banner,.lm-cookie-actions button,.lm-cookie-settings{border:1px solid ButtonText;box-shadow:none}
 }
